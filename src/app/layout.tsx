@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible_Mono, Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
+import { Atkinson_Hyperlegible_Mono, Atkinson_Hyperlegible_Next, Manrope } from "next/font/google";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { RevealOnHash } from "@/components/ui/RevealOnHash";
@@ -10,22 +10,32 @@ import "./globals.css";
 // Every route is prerendered; a change that adds request-time rendering fails the build.
 export const ensureStatic = "navigation";
 
-/** Display: headings, big numbers, the wordmark. Its optical-size and width axes do the shaping. */
-const display = Bricolage_Grotesque({
+/** A broad face for headings, numbers, and the wordmark. */
+const display = Manrope({
   subsets: ["latin"],
-  axes: ["opsz", "wdth"],
-  variable: "--font-bricolage",
+  variable: "--font-headline",
   display: "swap",
 });
 
 /** Reading and interface: drawn for legibility, which suits a site that teaches. */
 const body = Atkinson_Hyperlegible_Next({
   subsets: ["latin"],
-  style: ["normal", "italic"],
+  style: "normal",
   variable: "--font-body",
   display: "swap",
   // next/font has no metrics for this family, so it cannot size a fallback; say which one to use.
   fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
+  adjustFontFallback: false,
+});
+
+// Only request the italic face on pages that actually use emphasis.
+const emphasis = Atkinson_Hyperlegible_Next({
+  subsets: ["latin"],
+  style: "italic",
+  preload: false,
+  variable: "--font-emphasis",
+  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
+  display: "swap",
   adjustFontFallback: false,
 });
 
@@ -76,7 +86,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${code.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${body.variable} ${emphasis.variable} ${code.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

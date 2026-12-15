@@ -1,172 +1,124 @@
-/* ==========================================================================
-   The short lesson (src/components/lesson). Imported into the components
-   layer by src/app/globals.css. The layout follows the lesson's own width
-   (a container), so it is the same inside or beside the sidebar.
-   ========================================================================== */
-
+/* The article can sit beside the chapter list or fill the screen by itself. */
 .lesson {
   container-type: inline-size;
 }
-
-/* --------------------------------------------------------------------------
-   Opening: where the chapter sits, its title, the idea in one sentence.
-   -------------------------------------------------------------------------- */
-
 .lesson-hero {
-  padding-top: 28px;
+  padding-block: clamp(16px, 3.5cqw, 38px) clamp(18px, 3cqw, 32px);
+  border-bottom: 1px solid var(--border);
 }
-@media (min-width: 1024px) {
-  .lesson-hero {
-    padding-top: 64px;
-  }
-}
-.lesson-kicker {
+.lesson-location {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
+  gap: 4px 8px;
   margin: 0;
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.25rem;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
 }
-.lesson-part {
+.lesson-part,
+.lesson-fact-link {
   display: inline-flex;
   align-items: center;
   min-height: 32px;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background-color: var(--surface);
-  color: var(--text);
-  text-decoration: none;
-  transition: border-color var(--duration-micro) var(--ease-standard);
+  color: var(--accent);
+  font-weight: 600;
+  text-underline-offset: 3px;
 }
-.lesson-part:hover {
-  border-color: var(--border-strong);
-}
-.lesson-number {
-  color: var(--text-faint);
-  font-variant-numeric: tabular-nums;
+.lesson-part:hover,
+.lesson-fact-link:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
 }
 .lesson-title {
-  max-width: 17ch;
-  margin: 20px 0 0;
-  font-family: var(--font-display);
-  font-size: clamp(2.5rem, 7cqw, 4.75rem);
+  max-width: 32ch;
+  margin: 10px 0 0;
+  font-size: clamp(2rem, 5.8cqw, 3.625rem);
   font-weight: 750;
-  font-stretch: 86%;
-  line-height: 0.96;
-  letter-spacing: -0.03em;
+  line-height: 1.08;
+  letter-spacing: -0.033em;
+  overflow-wrap: anywhere;
 }
 .lesson-idea {
-  max-width: 34ch;
-  margin: 22px 0 0;
+  max-width: 60ch;
+  margin: 14px 0 0;
   color: var(--text-muted);
-  font-size: clamp(1.25rem, 2.6cqw, 1.625rem);
-  line-height: 1.38;
+  font-size: clamp(1.125rem, 2.2cqw, 1.375rem);
+  line-height: 1.46;
 }
 .lesson-facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 28px 0 0;
+  align-items: center;
+  gap: 2px clamp(14px, 2.75cqw, 28px);
+  margin: 14px 0 0;
   padding: 0;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
   list-style: none;
 }
 .lesson-facts > li {
   display: inline-flex;
   align-items: center;
-  min-height: 34px;
-  padding: 0 14px;
-  border-radius: 999px;
-  background-color: var(--surface-2);
-  color: var(--text-muted);
-  font-size: 0.875rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  gap: 6px;
 }
-.lesson-facts > li:has(.lesson-fact-link) {
-  padding: 0;
-  background: none;
-}
-.lesson-fact-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 34px;
-  padding: 0 14px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--accent);
-  text-decoration: none;
-}
-.lesson-fact-link:hover {
-  border-color: var(--accent);
-}
-/* A link among the facts: outlined paper, so it reads as something to press, not a label. */
-.lesson-fact-quiet {
-  color: var(--text);
-  font-weight: 600;
-}
-.lesson-fact-quiet:hover {
-  color: var(--accent);
+@container (max-width: 560px) {
+  .lesson-facts {
+    gap: 0 14px;
+    font-size: 0.875rem;
+  }
+  .lesson-facts > li:nth-child(2) {
+    flex: 1 0 50%;
+  }
+  .lesson-location {
+    font-size: 0.875rem;
+  }
 }
 @media (pointer: coarse) {
-  .lesson-fact-link,
-  .lesson-part {
+  .lesson-part,
+  .lesson-fact-link {
     min-height: 44px;
   }
 }
 
-/* --------------------------------------------------------------------------
-   Beats: the explanation in a few steps, each beside its animation.
-   -------------------------------------------------------------------------- */
-
+/* Numbered instructions and diagrams share a baseline. */
 .lesson-beats {
   display: grid;
-  gap: 72px;
-  margin: 64px 0 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(40px, 7cqw, 72px);
+  margin: clamp(26px, 4cqw, 44px) 0 0;
   padding: 0;
   list-style: none;
 }
 .beat {
   display: grid;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
   align-items: start;
 }
 .beat-text {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 14px;
-  align-items: baseline;
-}
-.beat-number {
-  grid-row: span 2;
-  min-width: 1ch;
-  color: transparent;
-  font-family: var(--font-display);
-  font-size: 3.25rem;
-  font-weight: 800;
-  font-stretch: 80%;
-  line-height: 0.9;
-  -webkit-text-stroke: 1.5px var(--border-strong);
-  font-variant-numeric: tabular-nums;
+  gap: 12px;
+  align-items: center;
 }
 .beat-title {
   margin: 0;
-  font-size: clamp(1.5rem, 3.4cqw, 2rem);
+  font-size: clamp(1.375rem, 3cqw, 1.875rem);
   font-weight: 700;
-  font-stretch: 90%;
-  line-height: 1.1;
+  line-height: 1.16;
   letter-spacing: -0.02em;
+  text-wrap: pretty;
 }
 .beat-body {
-  grid-column: 2;
-  max-width: 44ch;
-  margin: 12px 0 0;
+  grid-column: 1 / -1;
+  max-width: 65ch;
+  margin: 0;
   color: var(--text);
-  font-size: 1.0625rem;
-  line-height: 1.65;
+  font-size: clamp(1.0625rem, 1.9cqw, 1.125rem);
+  line-height: 1.56;
 }
 .beat-body code,
 .lesson-list code,
@@ -177,6 +129,7 @@
   background-color: var(--surface-2);
   font-family: var(--font-mono);
   font-size: 0.88em;
+  overflow-wrap: anywhere;
 }
 .beat-body strong {
   font-weight: 700;
@@ -184,66 +137,50 @@
 .beat-visual {
   min-width: 0;
 }
-
-@container (min-width: 760px) {
-  .lesson-beats {
-    gap: 120px;
-  }
-  .beat {
+@container (min-width: 710px) {
+  .beat:not(.beat-plain) {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 48px;
+    gap: clamp(24px, 4cqw, 44px);
   }
   .beat-text {
     position: sticky;
-    top: calc(104px + var(--safe-top));
-    padding-top: 56px;
-  }
-  .beat-plain {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .beat-body {
-    font-size: 1.125rem;
+    top: calc(var(--header-offset) + 52px);
+    gap: 16px 12px;
+    padding-top: 12px;
   }
 }
 @media (max-width: 1023px) {
   .beat-text {
-    top: calc(128px + var(--safe-top));
+    top: calc(var(--header-offset) + 64px);
   }
 }
 
-/* --------------------------------------------------------------------------
-   Edge cases and tips, side by side.
-   -------------------------------------------------------------------------- */
-
+/* Paired lists on wide screens. Body text keeps the full column on phones. */
 .lesson-lists {
   display: grid;
-  gap: 16px;
-  margin-top: 104px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(32px, 5cqw, 56px);
+  margin-top: clamp(48px, 7cqw, 80px);
 }
-@container (min-width: 760px) {
+@container (min-width: 710px) {
   .lesson-lists {
-    grid-template-columns: 1fr 1fr;
-    margin-top: 144px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
-.lesson-list {
-  padding: 24px 24px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-stage);
-  background-color: var(--surface);
 }
 .lesson-list-title {
   display: flex;
   align-items: center;
   gap: 10px;
   margin: 0;
-  font-size: 1.375rem;
-  font-weight: 700;
+  font-size: clamp(1.3125rem, 2.4cqw, 1.5625rem);
   line-height: 1.2;
 }
 .lesson-list-glyph {
   flex: none;
   color: var(--accent);
+}
+.lesson-list-edges .lesson-list-glyph {
+  color: var(--warning);
 }
 .lesson-list ul {
   margin: 14px 0 0;
@@ -251,102 +188,59 @@
   list-style: none;
 }
 .lesson-list li {
-  position: relative;
-  padding: 12px 0 12px 22px;
+  padding: 12px 0;
   border-top: 1px solid var(--border);
-  font-size: 1rem;
+  font-size: 1.0625rem;
   line-height: 1.55;
 }
-.lesson-list li::before {
-  position: absolute;
-  top: 1.35em;
-  left: 2px;
-  width: 9px;
-  height: 2px;
-  border-radius: 1px;
-  background-color: var(--text-faint);
-  content: "";
-}
-
-/* --------------------------------------------------------------------------
-   The takeaway: the one line to keep, in display type under a highlighter.
-   -------------------------------------------------------------------------- */
-
 .lesson-takeaway {
-  margin-top: 104px;
+  margin-top: clamp(32px, 6cqw, 64px);
+  padding: clamp(20px, 4cqw, 40px);
+  border-radius: var(--radius-card);
+  background: var(--accent-soft);
 }
 .lesson-takeaway-label {
   margin: 0;
-  color: var(--text-faint);
+  color: var(--accent);
   font-family: var(--font-sans);
-  font-size: 0.875rem;
+  font-size: 1rem;
   font-weight: 700;
   letter-spacing: 0;
 }
 .lesson-takeaway-text {
-  max-width: 30ch;
-  margin: 12px 0 0;
+  max-width: 50ch;
+  margin: 10px 0 0;
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 4.4cqw, 2.75rem);
-  font-weight: 700;
-  font-stretch: 90%;
-  line-height: 1.14;
+  font-size: clamp(1.25rem, 3cqw, 1.875rem);
+  font-weight: 650;
+  line-height: 1.3;
   letter-spacing: -0.02em;
 }
-.lesson-takeaway-mark {
-  background-image: linear-gradient(transparent 58%, var(--mark-soft) 58%, var(--mark-soft) 92%, transparent 92%);
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .lesson-takeaway-mark {
-      animation: lesson-highlight linear both;
-      animation-timeline: view();
-      animation-range: entry 40% cover 45%;
-    }
-  }
-}
-@keyframes lesson-highlight {
-  from {
-    background-size: 0% 100%;
-  }
-  to {
-    background-size: 100% 100%;
-  }
-}
 
-/* --------------------------------------------------------------------------
-   Try it, and going deeper.
-   -------------------------------------------------------------------------- */
-
+/* Optional exercises use one frame only, even when the disclosure is open. */
 .lesson-section-title {
   margin: 0;
-  font-size: clamp(1.5rem, 3cqw, 2rem);
+  font-size: clamp(1.5rem, 3.2cqw, 2rem);
   font-weight: 700;
-  font-stretch: 92%;
   line-height: 1.15;
 }
 .lesson-section-lead {
-  max-width: 52ch;
+  max-width: 62ch;
   margin: 8px 0 0;
   color: var(--text-muted);
 }
 .lesson-try {
-  margin-top: 104px;
+  margin-top: clamp(40px, 6cqw, 64px);
 }
 .lesson-try-figures {
   display: grid;
-  gap: 10px;
-  margin-top: 24px;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 18px;
+  border-bottom: 1px solid var(--border);
 }
 .lesson-try-item {
   min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-stage);
-  background-color: var(--surface);
+  border-top: 1px solid var(--border);
 }
 .lesson-try-item > summary {
   display: flex;
@@ -354,10 +248,11 @@
   justify-content: space-between;
   gap: 12px;
   min-height: 56px;
-  padding: 0 20px;
-  font-family: var(--font-display);
+  padding: 14px 0;
+  color: var(--accent);
   font-size: 1.125rem;
-  font-weight: 700;
+  font-weight: 650;
+  line-height: 1.4;
   cursor: pointer;
   list-style: none;
 }
@@ -366,59 +261,45 @@
 }
 .lesson-try-item > summary svg {
   flex: none;
-  color: var(--text-muted);
   transition: transform var(--duration-interface) var(--ease-standard);
 }
 .lesson-try-item[open] > summary svg {
   transform: rotate(180deg);
 }
-.lesson-try-item[open] {
-  padding-bottom: 12px;
-}
 .lesson-try-item > .plate {
-  margin: 0 12px;
+  margin: 8px 0;
 }
-/* --------------------------------------------------------------------------
-   The technical page's banner: the reference version, and the way back to the lesson.
-   -------------------------------------------------------------------------- */
+.lesson-try-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 8px;
+  font-size: 0.9375rem;
+}
 
+/* The technical chapter links directly back to its illustrated lesson. */
 .full-banner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
-  margin: 28px 0 0;
-  padding: 10px 10px 10px 10px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background-color: var(--surface);
+  gap: 6px 20px;
+  margin: 24px 0 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
   color: var(--text-muted);
   font-size: 0.9375rem;
-  line-height: 1.375rem;
-}
-@media (min-width: 1024px) {
-  .full-banner {
-    margin-top: 48px;
-  }
+  line-height: 1.45;
 }
 .full-banner-link {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
-  padding: 0 14px;
-  border-radius: 999px;
-  background-color: var(--text);
-  color: var(--bg);
+  min-height: 44px;
+  color: var(--accent);
   font-weight: 700;
   text-decoration: none;
 }
 .full-banner-link:hover {
-  background-color: var(--accent);
-  color: var(--on-accent);
-}
-@media (max-width: 639px) {
-  .full-banner {
-    border-radius: var(--radius-card);
-  }
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

@@ -1,7 +1,10 @@
 import { AnimationSlot } from "@/lessons/AnimationSlot";
 import type { MathEntry, MathTone } from "@/lessons/define";
-import { DEFAULT_TONES, colourSymbols, exampleSteps, inlinePieces, renderTex, splitMath } from "@/lib/math";
+import { DEFAULT_TONES, colourSymbols, exampleSteps, inlinePieces, renderTex, splitMath, texError } from "@/lib/math";
+import { Formula } from "./Formula";
 import { Inline } from "./Inline";
+
+export const MATH_TITLE = "Maths, step by step";
 
 /** Plain text with $...$ maths and the lesson's inline marks. */
 export function MathText({ text }: { text: string }) {
@@ -63,6 +66,9 @@ function PictureGlyph() {
 function MathCard({ entry, index, total }: { entry: MathEntry; index: number; total: number }) {
   const symbols = tones(entry);
   const formula = colourSymbols(entry.formula, symbols);
+  // A double space often separates independent equations. Never split a braced expression.
+  const pieces = formula.split(/\s*\\qquad\b\s*/);
+  const equations = pieces.length > 1 && pieces.every((piece) => piece && !texError(piece)) ? pieces : [formula];
   const steps = exampleSteps(entry.example);
   const Animation = entry.animation;
   const id = `math-${index + 1}`;
@@ -77,7 +83,11 @@ function MathCard({ entry, index, total }: { entry: MathEntry; index: number; to
         {entry.title}
       </h3>
 
-      <div className="math-formula" dangerouslySetInnerHTML={{ __html: renderTex(formula, true) }} />
+      <Formula label={entry.title}>
+        {equations.map((tex, at) => (
+          <div key={at} dangerouslySetInnerHTML={{ __html: renderTex(tex, true) }} />
+        ))}
+      </Formula>
 
       <dl className="math-symbols" aria-label="What each symbol means">
         {symbols.map((symbol) => (
@@ -121,17 +131,19 @@ function MathCard({ entry, index, total }: { entry: MathEntry; index: number; to
   );
 }
 
-/** "The math, step by step": each formula with its symbols explained, one picture and one tiny worked example. */
-export function MathSection({ entries, id = "math" }: { entries: MathEntry[]; id?: string }) {
+/** Each formula with its symbols explained, one picture and a worked example. */
+export function MathSection({ entries, id = "math", skipHref }: { entries: MathEntry[]; id?: string; skipHref?: string }) {
   if (entries.length === 0) return null;
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="lesson-math">
-      <h2 id={`${id}-title`} className="lesson-section-title">
-        The math, step by step
-      </h2>
+      <div className="math-heading">
+        <h2 id={`${id}-title`} className="lesson-section-title">
+          {MATH_TITLE}
+        </h2>
+        {skipHref ? <a href={skipHref} className="text-link">Skip the maths</a> : null}
+      </div>
       <p className="lesson-section-lead">
-        {entries.length === 1 ? "One formula" : `${entries.length} formulas`}, every symbol in colour and in words, then a
-        small example worked by hand.
+        Each symbol has a meaning below the formula. Follow the worked example to see how the numbers fit together.
       </p>
       <ol className="math-cards">
         {entries.map((entry, index) => (

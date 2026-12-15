@@ -1,227 +1,189 @@
-/* ==========================================================================
-   The course: the outline at /learn, a lesson still being written, the
-   pager, the quiet "want more?" links, folded reference material, the
-   technical pages' "In one minute", and the maths section of a lesson.
-   Imported into the components layer by src/app/globals.css.
-   ========================================================================== */
-
-/* --------------------------------------------------------------------------
-   /learn header
-   -------------------------------------------------------------------------- */
-
-.learn-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 16px;
-  margin: 32px 0 0;
-}
-.learn-actions-note {
-  color: var(--text-muted);
-  font-size: 1rem;
-}
-
-/* --------------------------------------------------------------------------
-   The outline: modules, each a path of numbered lessons.
-   -------------------------------------------------------------------------- */
-
+/* Illustrated course outline. The chapter order stays visible at every size. */
 .course {
   display: grid;
-  gap: 72px;
-}
-.course-module {
-  scroll-margin-top: 88px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(44px, 6vw, 76px);
 }
 .course-module-head {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 4px 18px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) clamp(88px, 26vw, 164px);
+  align-items: center;
+  gap: 8px 14px;
 }
-.course-module-number {
-  min-width: 1ch;
-  color: transparent;
-  font-family: var(--font-display);
-  font-size: clamp(3.5rem, 7vw, 5rem);
-  font-weight: 800;
-  font-stretch: 80%;
-  line-height: 0.82;
-  -webkit-text-stroke: 1.5px var(--border-strong);
-  font-variant-numeric: tabular-nums;
+.course-module-title,
+.course-extras-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2.375rem);
+  font-weight: 700;
+  line-height: 1.14;
+  letter-spacing: -0.026em;
 }
 .course-module-title {
-  margin: 0;
-  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
-  font-weight: 760;
-  font-stretch: 86%;
-  line-height: 1.02;
-  letter-spacing: -0.025em;
+  display: flex;
+  align-items: baseline;
+  gap: 0.38em;
 }
-.course-module-about {
-  max-width: 46ch;
-  margin: 10px 0 0;
+.course-module-number {
+  flex: none;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.course-module-art {
+  grid-area: 1 / 2;
+}
+.course-module-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.course-module-about,
+.course-extras-lead {
+  grid-column: 1 / -1;
+  max-width: 54ch;
+  margin: 0;
   color: var(--text-muted);
   font-size: 1.0625rem;
   line-height: 1.5;
 }
 .course-module-facts {
-  margin: 8px 0 0;
-  color: var(--text-faint);
-  font-size: 0.875rem;
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 6px 18px;
+  align-items: center;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
   font-variant-numeric: tabular-nums;
 }
-
+.course-module-facts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+@media (min-width: 640px) {
+  .course-module-head {
+    grid-template-columns: minmax(0, 1fr) clamp(156px, 18vw, 220px);
+    column-gap: 28px;
+  }
+  .course-module-art {
+    grid-row: 1 / 4;
+  }
+  .course-module-about,
+  .course-module-facts {
+    grid-column: 1;
+  }
+}
 .course-path {
-  position: relative;
-  margin: 24px 0 0;
+  margin: 20px 0 0;
   padding: 0;
   list-style: none;
 }
 .course-step {
-  position: relative;
-  padding-left: 36px;
+  border-top: 1px solid var(--border);
 }
-/* The path: one hairline through the nodes, ending at the last lesson. */
-.course-step::before {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 11px;
-  width: 2px;
-  background-color: var(--border);
-  content: "";
-}
-.course-step:first-child::before {
-  top: 30px;
-}
-.course-step:last-child::before {
-  bottom: calc(100% - 30px);
-}
-.course-step:only-child::before {
-  display: none;
-}
-.course-step-node {
-  position: absolute;
-  top: 24px;
-  left: 5px;
-  width: 14px;
-  height: 14px;
-  border: 2px solid var(--border-strong);
-  border-radius: 50%;
-  background-color: var(--bg);
-}
-.course-step[data-ready] .course-step-node {
-  border-color: var(--text);
-  background-color: var(--text);
-}
-.course-step[data-first] .course-step-node {
-  top: 21px;
-  left: 2px;
-  width: 20px;
-  height: 20px;
-  border: 3px solid var(--text);
-  background-color: var(--mark);
+.course-step:last-child {
+  border-bottom: 1px solid var(--border);
 }
 .course-step-link {
   display: grid;
-  grid-template-columns: 2.4ch minmax(0, 1fr);
-  grid-template-areas:
-    "number main"
-    ". meta";
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "number main arrow" ". meta .";
   gap: 4px 12px;
-  padding: 16px 14px 16px 10px;
-  border-radius: var(--radius-card);
+  padding: 18px 2px;
   color: var(--text);
   text-decoration: none;
   transition: background-color var(--duration-micro) var(--ease-standard);
 }
-@media (min-width: 640px) {
-  .course-step-link {
-    grid-template-columns: 2.4ch minmax(0, 1fr) auto;
-    grid-template-areas: "number main meta";
-    gap: 16px;
-    align-items: baseline;
-  }
-}
-.course-step-link:hover {
-  background-color: var(--surface);
+.course-step-number,
+.beat-number {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 .course-step-number {
   grid-area: number;
-  color: var(--text-faint);
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
+}
+.course-step[data-first] .course-step-number,
+.beat-number {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .course-step-main {
   display: grid;
   grid-area: main;
-  gap: 4px;
+  gap: 5px;
   min-width: 0;
+  padding-top: 4px;
 }
 .course-step-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
   font-size: 1.1875rem;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.32;
 }
-.course-step-link:hover .course-step-title {
+.course-step-link:hover,
+.course-step-link:focus-visible {
+  background: var(--surface);
+}
+.course-step-link:is(:hover, :focus-visible) :is(.course-step-title, .course-step-arrow) {
   color: var(--accent);
 }
 .course-step-blurb {
-  max-width: 56ch;
+  max-width: 64ch;
   color: var(--text-muted);
   font-size: 1rem;
-  line-height: 1.5;
+  line-height: 1.48;
 }
 .course-step-meta {
   grid-area: meta;
-  color: var(--text-faint);
+  color: var(--text-muted);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.course-soon {
-  color: var(--text-faint);
-  font-size: 0.8125rem;
 }
 .course-start {
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
-  margin-left: 10px;
-  padding: 0 10px;
-  border-radius: 999px;
-  background-color: var(--mark);
-  color: var(--on-mark);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  vertical-align: 2px;
-  white-space: nowrap;
+  color: var(--accent);
+  font-size: 0.875rem;
+}
+.course-step-arrow {
+  grid-area: arrow;
+  margin-top: 9px;
+  color: var(--text-faint);
+}
+@media (min-width: 640px) {
+  .course-step-link {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "number main meta arrow";
+    gap: 16px;
+    padding: 18px 14px;
+  }
+  .course-step-meta {
+    padding-top: 5px;
+  }
 }
 
-/* Beyond the course */
+/* Reference links stay separate from the numbered sequence. */
 .course-extras {
-  margin-top: 112px;
-  scroll-margin-top: 88px;
-}
-.course-extras-title {
-  margin: 0;
-  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
-  font-weight: 760;
-  font-stretch: 86%;
-  line-height: 1.02;
-  letter-spacing: -0.025em;
+  margin-top: clamp(52px, 7vw, 88px);
 }
 .course-extras-lead {
-  margin: 10px 0 0;
-  color: var(--text-muted);
-  font-size: 1.0625rem;
+  margin-top: 12px;
 }
 .course-extras-grid {
   display: grid;
-  gap: 14px;
+  gap: 28px 40px;
   margin-top: 28px;
 }
 @media (min-width: 720px) {
@@ -230,10 +192,8 @@
   }
 }
 .extra-card {
-  padding: 22px 24px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-stage);
-  background-color: var(--surface);
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
 }
 .extra-card-title {
   margin: 0;
@@ -249,19 +209,26 @@
   color: var(--accent);
 }
 .extra-card-about {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   color: var(--text-muted);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.45;
 }
 .extra-card-list {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   margin: 14px 0 0;
   padding: 0;
   list-style: none;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.4;
+}
+@media (pointer: coarse) {
+  .extra-card-list a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -321,7 +288,6 @@
   margin: 0;
   font-size: clamp(1.5rem, 3vw, 2rem);
   font-weight: 750;
-  font-stretch: 90%;
   line-height: 1.1;
 }
 .pending-text {
@@ -344,7 +310,7 @@
 
 /* The end of a lesson: progress through the course, then the next lesson as the one big card. */
 .up-next {
-  margin-top: 104px;
+  margin-top: clamp(48px, 7cqw, 76px);
 }
 .up-next-progress {
   display: grid;
@@ -360,7 +326,7 @@
 }
 .up-next-track {
   display: block;
-  height: 6px;
+  height: 4px;
   overflow: hidden;
   border-radius: 3px;
   background-color: var(--surface-2);
@@ -369,7 +335,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background-color: var(--text);
+  background-color: var(--accent);
 }
 .up-next-card {
   display: grid;
@@ -377,8 +343,8 @@
   justify-items: start;
   margin-top: 20px;
   padding: 28px 24px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-stage);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
   background-color: var(--surface);
   color: var(--text);
   text-decoration: none;
@@ -392,18 +358,12 @@
 .up-next-card:hover {
   border-color: var(--accent);
 }
-.up-next-label {
-  color: var(--text-muted);
-  font-size: 0.9375rem;
-  font-weight: 700;
-}
 .up-next-title {
-  max-width: 22ch;
+  max-width: 32ch;
   font-family: var(--font-display);
-  font-size: clamp(1.875rem, 5cqw, 3rem);
+  font-size: clamp(1.5rem, 4cqw, 2.5rem);
   font-weight: 750;
-  font-stretch: 86%;
-  line-height: 1.02;
+  line-height: 1.12;
   letter-spacing: -0.025em;
 }
 .up-next-blurb {
@@ -419,9 +379,9 @@
   min-height: 48px;
   margin-top: 10px;
   padding: 0 22px;
-  border-radius: 999px;
-  background-color: var(--text);
-  color: var(--bg);
+  border-radius: var(--radius-ctl);
+  background-color: var(--accent);
+  color: var(--on-accent);
   font-size: 1.0625rem;
   font-weight: 700;
   transition:
@@ -429,7 +389,7 @@
     color var(--duration-micro) var(--ease-standard);
 }
 .up-next-card:hover .up-next-cta {
-  background-color: var(--accent);
+  background-color: var(--accent-hover);
   color: var(--on-accent);
 }
 .up-next-arrow {
@@ -556,21 +516,9 @@
 }
 
 /* --------------------------------------------------------------------------
-   Technical pages: the kicker, "In one minute", lighter long text
+   Technical pages: "In one minute", lighter long text
    -------------------------------------------------------------------------- */
 
-.technical-kicker {
-  display: inline-flex;
-  align-items: center;
-  min-height: 30px;
-  margin: 0;
-  padding: 0 12px;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  color: var(--text-muted);
-  font-size: 0.875rem;
-  font-weight: 700;
-}
 .one-minute {
   max-width: 680px;
   margin-top: 32px;
@@ -705,11 +653,22 @@
 }
 
 /* --------------------------------------------------------------------------
-   The math, step by step
+   Maths, step by step
    -------------------------------------------------------------------------- */
 
 .lesson-math {
-  margin-top: 120px;
+  margin-top: clamp(48px, 7cqw, 76px);
+}
+.math-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 24px;
+}
+.math-heading a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 .math-cards {
   display: grid;
@@ -722,8 +681,7 @@
 .math-card {
   min-width: 0;
   padding: 24px 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-stage);
+  border-block: 1px solid var(--border);
   background-color: var(--surface);
 }
 @container (min-width: 560px) {
@@ -738,7 +696,6 @@
   margin: 0;
   font-size: clamp(1.375rem, 3cqw, 1.75rem);
   font-weight: 700;
-  font-stretch: 90%;
   line-height: 1.15;
 }
 .math-card-number {
@@ -746,6 +703,11 @@
   font-variant-numeric: tabular-nums;
 }
 .math-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: safe center;
+  gap: 1em 2em;
   position: relative; /* KaTeX's hidden MathML is absolutely positioned: keep it inside this scroll box */
   max-width: 100%;
   overflow-x: auto;
@@ -754,8 +716,22 @@
   padding: 20px 8px;
   border-radius: var(--radius-card);
   background-color: var(--bg);
-  font-size: clamp(1.25rem, 4.6cqw, 1.875rem);
+  font-size: clamp(1.0625rem, 4.8cqw, 1.75rem);
   text-align: center;
+}
+.math-formula > div {
+  flex: none;
+  width: max-content;
+}
+.math-scroll-hint {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.875rem;
 }
 .math-formula .katex-display {
   margin: 0;
@@ -824,7 +800,7 @@
 .math-metaphor {
   padding: 18px 20px;
   border-radius: var(--radius-card);
-  background-color: var(--accent-soft);
+  background-color: var(--surface-2);
 }
 .math-metaphor-text {
   margin: 8px 0 0;
@@ -832,9 +808,7 @@
   line-height: 1.5;
 }
 .math-example {
-  padding: 18px 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
+  padding-block: 14px 0;
 }
 .math-steps {
   display: grid;

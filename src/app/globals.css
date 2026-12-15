@@ -10,13 +10,10 @@
 @import "../components/curriculum/curriculum.css" layer(components);
 @import "../components/curriculum/course.css" layer(components);
 @import "../components/site/pages.css" layer(components);
+@import "../components/site/navigation.css" layer(components);
 
 /* ==========================================================================
-   Design tokens (DESIGN.md, section 2): "ink and signal".
-   Cool paper and ink for everything structural; colour only as signal:
-   language blue, vision teal, action orange, a highlighter for "now", and a
-   violet for whatever the reader can press.
-
+   Design tokens. The cover and the visual steps share the same workbench palette.
    Light values on :root. The dark values appear twice on purpose: once for
    <html data-theme="dark">, which the inline script in <head> always sets
    (the stored choice, else the system preference) and the toggle switches;
@@ -29,29 +26,29 @@
 :root {
   color-scheme: light;
 
-  --bg: #f3f4f7;
+  --bg: #f9fbff;
   --surface: #ffffff;
-  --surface-2: #e9ebf1;
-  --text: #15171e;
-  --text-muted: #4e5563;
-  --text-faint: #5f6676;
-  --border: #dadde5;
-  --border-strong: #868d9c;
-  --grid: #e4e7ee;
-  --accent: #4f2fe0;
-  --accent-hover: #3a1db8;
-  --accent-soft: #ece8fd;
+  --surface-2: #eaf0f9;
+  --text: #101e38;
+  --text-muted: #3e506a;
+  --text-faint: #546681;
+  --border: #d4deed;
+  --border-strong: #7788a5;
+  --grid: #dee8f5;
+  --accent: #174fda;
+  --accent-hover: #103cab;
+  --accent-soft: #e2ecff;
   --on-accent: #ffffff;
   --mark: #ffd43b;
-  --on-mark: #15171e;
+  --on-mark: #101e38;
   /* Secondary text on --mark-soft (the sub-label of an active box): 4.5:1 or more on it. */
-  --on-mark-soft-muted: #4e5563;
+  --on-mark-soft-muted: #3e506a;
 
   /* Modalities: what a thing is made of. Always with a label. */
   /* Dark enough to be read as small text on paper (4.5:1 on --bg and --surface). */
-  --vision: #087b6e;
-  --language: #2d5be3;
-  --action: #c04710;
+  --vision: #057368;
+  --language: #1c51d1;
+  --action: #b13c0a;
 
   /* States: always with a glyph and a word. */
   --success: #117a56;
@@ -83,25 +80,25 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #10131a;
-  --surface: #181c25;
-  --surface-2: #232835;
-  --text: #eceef3;
-  --text-muted: #aab1c0;
-  --text-faint: #8f97a8;
-  --border: #2a303d;
-  --border-strong: #5f6879;
-  --grid: #1f2430;
-  --accent: #b3a3ff;
-  --accent-hover: #d0c6ff;
-  --accent-soft: #2a2450;
-  --on-accent: #10131a;
+  --bg: #0b1425;
+  --surface: #111f34;
+  --surface-2: #1d2d45;
+  --text: #f2f6ff;
+  --text-muted: #bccae0;
+  --text-faint: #9faec6;
+  --border: #2a3c58;
+  --border-strong: #61789b;
+  --grid: #1d2f49;
+  --accent: #88b7ff;
+  --accent-hover: #b1d2ff;
+  --accent-soft: #1c335d;
+  --on-accent: #0b1425;
   --mark: #ffd43b;
-  --on-mark: #10131a;
+  --on-mark: #0b1425;
   --on-mark-soft-muted: #ffffff;
 
   --vision: #2cc2ae;
-  --language: #7096ff;
+  --language: #8aafff;
   --action: #ff8b4d;
 
   --success: #4fc48d;
@@ -115,7 +112,7 @@
   --series-5: #9c7cf0;
   --series-6: #d6609c;
 
-  --seq-1: #181c25;
+  --seq-1: #111f34;
   --seq-2: #1f3a66;
   --seq-3: #2c5299;
   --seq-4: #4a77d4;
@@ -131,25 +128,25 @@
   :root:not([data-theme]) {
     color-scheme: dark;
 
-    --bg: #10131a;
-    --surface: #181c25;
-    --surface-2: #232835;
-    --text: #eceef3;
-    --text-muted: #aab1c0;
-    --text-faint: #8f97a8;
-    --border: #2a303d;
-    --border-strong: #5f6879;
-    --grid: #1f2430;
-    --accent: #b3a3ff;
-    --accent-hover: #d0c6ff;
-    --accent-soft: #2a2450;
-    --on-accent: #10131a;
+    --bg: #0b1425;
+    --surface: #111f34;
+    --surface-2: #1d2d45;
+    --text: #f2f6ff;
+    --text-muted: #bccae0;
+    --text-faint: #9faec6;
+    --border: #2a3c58;
+    --border-strong: #61789b;
+    --grid: #1d2f49;
+    --accent: #88b7ff;
+    --accent-hover: #b1d2ff;
+    --accent-soft: #1c335d;
+    --on-accent: #0b1425;
     --mark: #ffd43b;
-    --on-mark: #10131a;
+    --on-mark: #0b1425;
     --on-mark-soft-muted: #ffffff;
 
     --vision: #2cc2ae;
-    --language: #7096ff;
+    --language: #8aafff;
     --action: #ff8b4d;
 
     --success: #4fc48d;
@@ -163,7 +160,7 @@
     --series-5: #9c7cf0;
     --series-6: #d6609c;
 
-    --seq-1: #181c25;
+    --seq-1: #111f34;
     --seq-2: #1f3a66;
     --seq-3: #2c5299;
     --seq-4: #4a77d4;
@@ -201,20 +198,19 @@
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --ease-draw: cubic-bezier(0.65, 0, 0.35, 1);
-  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
   --duration-micro: 100ms;
   --duration-interface: 180ms;
   --duration-move: 600ms;
   --duration-draw: 800ms;
 
   /* Shape. Radius follows hierarchy: stage > plate > control > chip. */
-  --radius-stage: 20px;
+  --radius-stage: 16px;
   --radius-card: 14px;
   --radius-ctl: 10px;
   --radius-chip: 6px;
 
   /* Layout. */
-  --header-height: 56px;
+  --header-height: 64px;
   /* The iPhone's status bar area (viewport-fit=cover): the header grows into it, so nothing
      scrolls visibly behind the clock. 0 everywhere else. */
   --safe-top: env(safe-area-inset-top, 0px);
@@ -252,11 +248,11 @@
   --color-warning: var(--warning);
 
   /* Atkinson Hyperlegible Next for reading and the interface (the old serif
-     role maps to it too), Bricolage Grotesque for display, Atkinson
+     role maps to it too), Manrope for display, Atkinson
      Hyperlegible Mono for tokens and code. */
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-bricolage), var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-headline), var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-code), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Type scale in px; each step carries its line height. */
@@ -289,7 +285,7 @@
   --radius-*: initial;
   --radius-plate: 12px;
   --radius-control: 8px;
-  --radius-stage: 20px;
+  --radius-stage: 16px;
   --radius-card: 14px;
   --radius-chip: 6px;
   --radius-pill: 999px;
@@ -298,7 +294,7 @@
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
 }
 
-/* Bricolage Grotesque's width axis, set with font-stretch on display type (75% to 100%). The body face has no width axis and ignores it. */
+/* Width utilities kept for diagrams with variable local fallback faces. */
 @utility stretch-80 {
   font-stretch: 80%;
 }
@@ -322,7 +318,7 @@
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* Display type: Bricolage at its large optical size, slightly condensed and tight. */
+/* Display type: Manrope, with close tracking at large sizes. */
 @utility display {
   font-family: var(--font-display);
   font-weight: 700;
@@ -371,7 +367,7 @@
    ========================================================================== */
 
 @layer base {
-  /* One offset for every in-page jump (anchors, focus): the 56px header plus
+  /* One offset for every in-page jump (anchors, focus): the site header plus
      air. Below 1024px a chapter page also has its 44px section bar. Elements
      carry no scroll-margin of their own; the two would add up. */
   html {
@@ -389,6 +385,8 @@
     font-family: var(--font-sans);
     font-size: 1rem;
     line-height: 1.5rem;
+    accent-color: var(--accent);
+    caret-color: var(--accent);
     font-synthesis: none;
     font-variant-numeric: lining-nums;
     text-rendering: optimizeLegibility;
@@ -411,6 +409,9 @@
     font-optical-sizing: auto;
     letter-spacing: -0.012em;
     text-wrap: balance;
+  }
+  em, i {
+    font-family: var(--font-emphasis), var(--font-sans);
   }
   p {
     text-wrap: pretty;
@@ -468,16 +469,16 @@
     text-decoration-color: currentColor;
   }
 
-  /* Buttons: pills. Primary is ink on paper; it turns violet under the pointer. */
+  /* Actions shared by the course, handouts and experiments. */
   .button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
     min-height: 44px;
-    padding: 0 22px;
-    border: 1px solid var(--border-strong);
-    border-radius: 999px;
+    padding: 0 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-ctl);
     background-color: var(--surface);
     color: var(--text);
     font-family: var(--font-sans);
@@ -499,13 +500,13 @@
     transform: scale(0.97);
   }
   .button-primary {
-    border-color: var(--text);
-    background-color: var(--text);
-    color: var(--bg);
-  }
-  .button-primary:hover {
     border-color: var(--accent);
     background-color: var(--accent);
+    color: var(--on-accent);
+  }
+  .button-primary:hover {
+    border-color: var(--accent-hover);
+    background-color: var(--accent-hover);
     color: var(--on-accent);
   }
   .button-small {
@@ -530,32 +531,7 @@
     border-bottom: 1px solid var(--border);
     background-color: var(--bg);
   }
-  .site-wordmark {
-    color: var(--text);
-    font-family: var(--font-display);
-    font-size: 1.0625rem;
-    font-weight: 750;
-    font-stretch: 90%;
-    letter-spacing: -0.015em;
-  }
-  .site-mark {
-    flex: none;
-  }
-  .site-mark-bg {
-    fill: var(--text);
-  }
-  .site-mark-ink {
-    stroke: var(--bg);
-  }
-  .site-mark-token {
-    fill: var(--mark);
-    transition: transform var(--duration-interface) var(--ease-spring);
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-  .site-wordmark:hover .site-mark-token {
-    transform: translateY(-3px);
-  }
+  :root:not([data-js]) .theme-toggle { display: none; }
 
   /* Theme toggle: the icon follows the theme without waiting for JavaScript. */
   .theme-icon-dark {

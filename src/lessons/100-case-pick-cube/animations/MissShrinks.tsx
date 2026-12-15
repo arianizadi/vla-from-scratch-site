@@ -7,6 +7,7 @@ import { AnimationFrame, Bracket, Label, Move, stagger } from "@/animations";
    sketch around the median misses the lab measured: about 4 cm early, under
    1 cm at the end. */
 
+const KEY_X = 278;
 const CM = 16;
 const CX = 160;
 const CY = 146;
@@ -47,18 +48,18 @@ export function MissShrinks() {
                 <path d="M-5 -5L5 5M5 -5L-5 5" className={`t-${miss > 2.5 ? "failure" : miss > 1 ? "muted" : "ink"} a-stroke`} strokeWidth={2.5} strokeLinecap="round" />
               </Move>
             ))}
-            <Bracket x1={300} x2={300 + 2 * CM} y={238} label="2 cm" tone="muted" below />
+            <Bracket x1={KEY_X} x2={KEY_X + 2 * CM} y={238} label="2 cm" tone="muted" below />
 
-            <Label x={300} y={96} tone="muted" size={14} anchor="start">
+            <Label x={KEY_X} y={96} tone="muted" size={14} anchor="start">
               × = where the hand closed
             </Label>
-            <Label x={300} y={126} tone="success" size={14} anchor="start">
+            <Label x={KEY_X} y={126} tone="success" size={14} anchor="start">
               ring = close enough
             </Label>
-            <Label x={300} y={176} tone={miss > 2.5 ? "failure" : "ink"} size={18} weight={700} anchor="start" opacity={step === 0 ? 0 : 1}>
+            <Label x={KEY_X} y={176} tone={miss > 2.5 ? "failure" : "ink"} size={18} weight={700} anchor="start" opacity={step === 0 ? 0 : 1}>
               {LABEL[step] || LABEL[1]}
             </Label>
-            <Label x={300} y={202} tone="muted" size={14} anchor="start" opacity={step === 0 ? 0 : 1}>
+            <Label x={KEY_X} y={202} tone="muted" size={14} anchor="start" opacity={step === 0 ? 0 : 1}>
               {step === 3 ? "late in training" : step === 2 ? "more practice" : "early in training"}
             </Label>
           </>

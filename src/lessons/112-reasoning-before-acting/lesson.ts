@@ -57,5 +57,5 @@ export default defineLesson({
   ],
   takeaway: "When the answer has to be seen, counted or remembered, work it out first in a form you can check, then hand the arm one small, clear step.",
   related: ["111-pruning-a-plant", "51-language-conditioning", "14-generation", "52-history-and-shortcuts"],
-  lab: [{ label: "The reasoning robot, its numbers and its films", href: "/lab" }],
+  lab: [{ label: "The reasoning robot, its numbers and its films", href: "/lab#reasoning" }],
 });

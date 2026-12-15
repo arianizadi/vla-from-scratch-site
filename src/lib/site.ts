@@ -13,9 +13,9 @@ function siteUrl(): string {
 
 export const site = {
   name: "VLA from scratch",
-  tagline: "A short, animated course on how robots learn to follow instructions.",
+  tagline: "How robots learn to act",
   description:
-    "Learn how a robot reads an instruction, looks at a scene and chooses how to move, one idea at a time, each with a small animation. The code and the experiments are there when you want them.",
+    "Try a robot arm, then follow the illustrated lessons to learn how vision-language-action models turn camera images and instructions into movement.",
   url: siteUrl(),
   tutorialRepo: TUTORIAL_REPO,
   siteRepo: SITE_REPO,

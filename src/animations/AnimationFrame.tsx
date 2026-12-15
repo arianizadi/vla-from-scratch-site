@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useInView, usePageVisible, useReducedMotion } from "@/figures/kit/hooks";
 import { HOLD, LAST_HOLD, LOOP_FADE } from "./motion";
+import { usePlaybackTurn } from "./usePlaybackTurn";
 
 export interface AnimationFrameProps {
   /** Short visible title: what the drawing is about, in a few words. */
@@ -16,13 +17,15 @@ export interface AnimationFrameProps {
   steps: string[];
   /** Draws the scene for a step (0-based). Pure: same step, same drawing. */
   children: (step: number) => ReactNode;
+  /** Optional inputs that change the scene and can jump to a specific step. */
+  controls?: (goTo: (step: number) => void) => ReactNode;
   /** Drawing size in SVG units. Default [480, 280]; keep text at 14 units or more. */
   size?: [number, number];
   /** The step shown with reduced motion, before scripts run and in print. Default: the last. */
   still?: number;
   /** How long each step stays, ms: one number for all, or one per step. */
   hold?: number | number[];
-  /** Start again after the last step. Default true. */
+  /** Start again after the last step. By default, hold the final diagram. */
   loop?: boolean;
   /**
    * "card" (default): the framed stage used in lessons. "bare": no frame and
@@ -43,10 +46,10 @@ function useHydrated(): boolean {
   );
 }
 
-function holdFor(hold: AnimationFrameProps["hold"], step: number, last: number): number {
-  if (Array.isArray(hold)) return hold[step] ?? (step === last ? LAST_HOLD : HOLD);
-  if (typeof hold === "number") return step === last ? Math.max(hold, LAST_HOLD) : hold;
-  return step === last ? LAST_HOLD : HOLD;
+function holdFor(hold: AnimationFrameProps["hold"], step: number, last: number, caption: string): number {
+  const authored = Array.isArray(hold) ? hold[step] : hold;
+  // Leave time to read the longer captions before the next step arrives.
+  return authored ?? Math.max(step === last ? LAST_HOLD : HOLD, 650 + caption.split(/\s+/).length * 245);
 }
 
 /**
@@ -54,7 +57,7 @@ function holdFor(hold: AnimationFrameProps["hold"], step: number, last: number):
  * one caption per step, step pips, play/pause and replay.
  *
  * - Plays when at least 45% of it is on screen, pauses when it leaves or the
- *   tab is hidden, and loops.
+ *   tab is hidden, and holds on the result until the reader replays it.
  * - The server renders the `still` step, so the page never shifts and works
  *   without scripts. With reduced motion the still step stays; the pips still
  *   switch steps, instantly.
@@ -65,10 +68,11 @@ export function AnimationFrame({
   description,
   steps,
   children,
+  controls,
   size = [480, 280],
   still,
   hold,
-  loop = true,
+  loop = false,
   variant = "card",
   className = "",
 }: AnimationFrameProps) {
@@ -79,7 +83,13 @@ export function AnimationFrame({
   const hydrated = useHydrated();
   const reduced = useReducedMotion();
   const pageVisible = usePageVisible();
-  const inView = useInView(ref, { amount: 0.45 });
+  const titleId = useId();
+  const descId = useId();
+  const stageId = useId();
+  const zoomControl = useRef<HTMLButtonElement>(null);
+  const [zoomed, setZoomed] = useState(false);
+  const [request, setRequest] = useState(0);
+  const inView = useInView(ref, { amount: request ? 0.01 : 0.45 });
 
   const [step, setStep] = useState(0);
   const [cycle, setCycle] = useState(0);
@@ -92,7 +102,9 @@ export function AnimationFrame({
   const [announced, setAnnounced] = useState("");
 
   const motion = hydrated && !reduced;
-  const playing = motion && inView && pageVisible && !userPaused && !ended;
+  const eligible = motion && last > 0 && inView && pageVisible && !userPaused && !ended;
+  const playing = usePlaybackTurn(titleId, eligible, request);
+  const duration = holdFor(hold, step, last, steps[step]);
 
   // Mark the first time the animation plays: until then it rests on step 0 without transitions.
   useEffect(() => {
@@ -109,9 +121,9 @@ export function AnimationFrame({
       else if (!loop) setEnded(true);
       else if (last === 0) setCycle((value) => value + 1);
       else setFading(true);
-    }, holdFor(hold, step, last));
+    }, duration);
     return () => window.clearTimeout(timer);
-  }, [playing, started, fading, step, last, loop, hold, cycle]);
+  }, [playing, started, fading, step, last, loop, duration, cycle]);
 
   // The loop: once faded out, jump to the first step without transitions. It
   // completes even if the frame scrolls away meanwhile, so it never stays blank.
@@ -136,10 +148,11 @@ export function AnimationFrame({
   // Which step is drawn: the still one on the server and under reduced motion
   // (unless the reader picked one), otherwise the clock's.
   const shownStep = !motion ? (manualStep ?? stillStep) : step;
-  const resting = motion && !started;
+  const resting = !motion || !started;
 
   const goTo = (target: number) => {
     if (motion) {
+      setFading(false);
       setStep(target);
       setUserPaused(true);
       setStarted(true);
@@ -150,29 +163,36 @@ export function AnimationFrame({
     setAnnounced(`Step ${target + 1} of ${steps.length}: ${steps[target]}`);
   };
 
+  const replay = ended || (step === last && !playing);
+  const playLabel = replay ? "Play from the start" : playing ? "Pause" : "Play";
+
   const togglePlay = () => {
-    if (ended) {
-      replay();
-      return;
+    if (replay) {
+      setInstant(true);
+      setStep(0);
+      setCycle((value) => value + 1);
+      setEnded(false);
     }
+    if (!playing) setRequest((value) => value + 1);
+    setFading(false);
     setUserPaused(playing);
     setStarted(true);
-    setAnnounced(playing ? "Paused" : "Playing");
+    setAnnounced(replay ? "Playing from the start" : playing ? "Paused" : "Playing");
   };
 
-  const replay = () => {
-    setInstant(true);
-    setStep(0);
-    setCycle((value) => value + 1);
-    setEnded(false);
-    setUserPaused(false);
-    setStarted(true);
-    setFading(false);
-    setAnnounced("Playing from the start");
+  const toggleZoom = () => {
+    if (!zoomed) {
+      if (motion) {
+        setFading(false);
+        setUserPaused(true);
+      }
+      setAnnounced("Diagram enlarged. Scroll sideways to see the rest.");
+    } else {
+      setAnnounced("Diagram fits the page.");
+    }
+    setZoomed(!zoomed);
   };
 
-  const titleId = useId();
-  const descId = useId();
   const [width, height] = size;
 
   return (
@@ -182,53 +202,45 @@ export function AnimationFrame({
       data-playing={playing ? "true" : "false"}
       data-instant={instant || resting ? "" : undefined}
       data-fading={fading ? "" : undefined}
+      data-zoomed={zoomed ? "" : undefined}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && zoomed) {
+          event.preventDefault();
+          toggleZoom();
+          zoomControl.current?.focus();
+        }
+      }}
     >
       <figcaption className="anim-head">
-        <span id={titleId} className="anim-title">
-          {title}
-        </span>
-        {motion ? (
-          <span className="anim-buttons">
-            <button
-              type="button"
-              className="anim-button"
-              onClick={replay}
-              aria-label="Play from the start"
-              title="Play from the start"
-            >
-              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
-                <path
-                  d="M3.5 8a4.5 4.5 0 1 0 1.4-3.3M3.5 2.5v3h3"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-            <button
-              type="button"
-              className="anim-button"
-              onClick={togglePlay}
-              aria-label={playing ? "Pause" : "Play"}
-              title={playing ? "Pause" : "Play"}
-            >
-              {playing ? (
-                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
-                  <path d="M5 3.5v9M11 3.5v9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
-                  <path d="M5 3.2v9.6L12.6 8z" fill="currentColor" />
-                </svg>
-              )}
-            </button>
-          </span>
+        <span id={titleId} className="anim-title">{title}</span>
+        {variant === "card" ? (
+          <button
+            ref={zoomControl}
+            className="anim-zoom"
+            aria-controls={stageId}
+            aria-label={zoomed ? "Fit diagram to page" : "Zoom in on diagram"}
+            onClick={toggleZoom}
+            type="button"
+          >
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+              <circle cx="8.25" cy="8.25" r="6" />
+              <path d="m13 13 4.5 4.5M5.8 8.25h4.9" />
+              {!zoomed ? <path d="M8.25 5.8v4.9" /> : null}
+            </svg>
+            {zoomed ? "Fit" : "Zoom"}
+          </button>
         ) : null}
       </figcaption>
+      {controls ? <div className="anim-inputs">{controls(goTo)}</div> : null}
+      {zoomed ? <p className="anim-pan">Scroll sideways to explore the diagram.</p> : null}
 
-      <div className="anim-stage">
+      <div
+        id={stageId}
+        className="anim-stage"
+        role={zoomed ? "region" : undefined}
+        aria-label={zoomed ? "Enlarged diagram, scroll sideways" : undefined}
+        tabIndex={zoomed ? 0 : undefined}
+      >
         <svg
           viewBox={`0 0 ${width} ${height}`}
           role="img"
@@ -240,46 +252,68 @@ export function AnimationFrame({
           {children(shownStep)}
         </svg>
       </div>
-      <p id={descId} className="sr-only">
-        {description}
-      </p>
+      <p id={descId} className="sr-only">{description}</p>
 
       <div className="anim-foot">
-        {steps.length > 1 ? (
-          <ol className="anim-pips" aria-label="Steps">
-            {steps.map((label, index) => (
-              <li key={index}>
-                <button
-                  type="button"
-                  className="anim-pip"
-                  aria-label={`Step ${index + 1}: ${label}`}
-                  aria-current={index === shownStep ? "step" : undefined}
-                  onClick={() => goTo(index)}
-                >
-                  <span
-                    key={index === shownStep ? `${cycle}-${shownStep}` : undefined}
-                    className="anim-pip-fill"
-                    style={
-                      index === shownStep ? { animationDuration: `${holdFor(hold, index, last)}ms` } : undefined
-                    }
-                    data-run={index === shownStep && motion && started ? "" : undefined}
-                    data-done={index < shownStep ? "" : undefined}
-                  />
-                </button>
-              </li>
-            ))}
-          </ol>
+        {last > 0 ? (
+          <div className="anim-controls" role="group" aria-label={`Steps for ${title}`}>
+            {!reduced ? (
+              <button type="button" className="anim-button anim-play" onClick={togglePlay} aria-label={playLabel} title={playLabel}>
+                <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
+                  {replay ? (
+                    <path d="M3.5 10a6.5 6.5 0 1 0 2.1-4.8M5.6 1.5v4.1h4.1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  ) : playing ? (
+                    <path d="M6.5 4.5v11M13.5 4.5v11" stroke="currentColor" strokeWidth="3.25" strokeLinecap="round" />
+                  ) : (
+                    <path d="M6 3.3v13.4L17 10z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                  )}
+                </svg>
+              </button>
+            ) : null}
+            <button type="button" className="anim-button" onClick={() => goTo(shownStep - 1)} disabled={shownStep === 0} aria-label="Previous step" title="Previous step">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m12.5 4.5-5.5 5.5 5.5 5.5" />
+              </svg>
+            </button>
+            <ol className="anim-pips" aria-label="Steps">
+              {steps.map((label, index) => (
+                <li key={index}>
+                  <button
+                    type="button"
+                    className="anim-pip"
+                    aria-label={`Step ${index + 1}: ${label}`}
+                    aria-current={index === shownStep ? "step" : undefined}
+                    onClick={() => goTo(index)}
+                  >
+                    <span
+                      key={index === shownStep ? `${cycle}-${shownStep}` : undefined}
+                      className="anim-pip-fill"
+                      style={index === shownStep ? { animationDuration: `${duration}ms` } : undefined}
+                      data-run={index === shownStep && motion && started ? "" : undefined}
+                      data-done={index < shownStep ? "" : undefined}
+                    />
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <button type="button" className="anim-button" onClick={() => goTo(shownStep + 1)} disabled={shownStep === last} aria-label="Next step" title="Next step">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m7.5 4.5 5.5 5.5-5.5 5.5" />
+              </svg>
+            </button>
+          </div>
         ) : null}
         <p className="anim-caption" aria-hidden="true">
-          {steps.length > 1 ? <span className="anim-count">{shownStep + 1}</span> : null}
-          <span key={shownStep} className="anim-caption-text">
-            {steps[shownStep]}
+          {last > 0 ? <span className="anim-count">{shownStep + 1} / {steps.length}</span> : null}
+          {/* Stack all captions in one grid cell to reserve the longest caption's height. */}
+          <span className="anim-lines">
+            {steps.map((label, index) => (
+              <span className="anim-caption-text" key={index} aria-hidden={index !== shownStep}>{label}</span>
+            ))}
           </span>
         </p>
       </div>
-      <p aria-live="polite" className="sr-only">
-        {announced}
-      </p>
+      <p aria-live="polite" className="sr-only">{announced}</p>
     </figure>
   );
 }

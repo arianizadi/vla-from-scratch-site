@@ -8,6 +8,7 @@
  * component.
  */
 
+import { poster } from "@/lib/poster";
 import { slug } from "github-slugger";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -135,9 +136,9 @@ function Film({ name, title, children }: { name: string; title: string; children
     <figure className={`image-figure ${styles.film} ${styles.blockGap}`}>
       <video
         controls
-        preload="metadata"
+        preload="none"
         playsInline
-        poster={`/video/${name}.jpg`}
+        poster={poster(name)}
         width={1920}
         height={1080}
         aria-label={title}

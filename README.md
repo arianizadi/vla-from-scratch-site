@@ -3,11 +3,9 @@
 The website for [vla-from-scratch](https://github.com/arianizadi/vla-from-scratch), a hands-on guide
 to the models behind robot manipulation (language model, vision-language model, vision-language-action
 policy). The experiments, the code and the chapters live in that repository; this one presents
-the chapters with figures and, later, the lab notebook as tables and charts.
-
-> **Status:** work in progress. The design system, the chapter pipeline, the landing page, the
-> figure kit and the figure gallery are in place. The 17 interactive figures are placeholders
-> waiting to be built one by one, and the lab page is a stub.
+the tutorial as 37 short lessons in six modules, with technical chapters, interactive figures,
+field notes and a lab notebook. The home page introduces the same three-object task as the
+first lesson. The arm on the cover is a rendered illustration. Recorded results live in the lab.
 
 ## Stack
 
@@ -49,7 +47,7 @@ or not closed, no title or part, no text, or a body the pipeline cannot render) 
 site with a warning in the build log; it never fails the build. `npm run sync` names such files
 when it copies them.
 
-The sync also checks the numbers on the landing page. They live in `src/data/findings.json`, each
+The sync also checks the experimental findings in the lab. They live in `src/data/findings.json`, each
 with the passages of the lab notebook it was copied from; if a passage is no longer in the
 notebook, the sync says which and exits with status 2. Update the entry from the notebook then.
 
@@ -67,12 +65,11 @@ format.
 
 ## Figures
 
-A chapter asks for an interactive figure by id (`<!-- interactive: flow-matching -->`). Each of the
-17 ids has a folder, `src/figures/<id>/`, that holds its component; all of them start as a
-placeholder. To build a figure, replace the contents of its folder and nothing else. The contract,
-the kit of shared parts and a worked example are described in
-[src/figures/README.md](src/figures/README.md). Every figure can be reviewed at `/figures`, which
-is linked from the footer.
+A chapter asks for an interactive figure by id (`<!-- interactive: flow-matching -->`). Each
+figure ID has a folder under `src/figures/` with a component and its local styles. The contract,
+shared parts and a worked example are described in [the figure kit guide](src/figures/README.md).
+The [gallery](https://vla-from-scratch-site.vercel.app/figures) includes a developer specimen
+under the last disclosure.
 
 ## Where things are
 
@@ -95,6 +92,7 @@ is linked from the footer.
 
 ```bash
 npm run lint
+npm run check:data
 npx tsc --noEmit
 npm run build
 ```

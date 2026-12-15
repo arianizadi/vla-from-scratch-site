@@ -6,86 +6,84 @@ import { repoUrl, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Run it yourself",
-  description:
-    "Optional: install the code, record examples, train a robot policy in a simulator and test it, one step at a time.",
+  description: "Record examples, train a robot in a simulator and test it on new scenes.",
   alternates: { canonical: "/run-it-yourself" },
 };
 
 export default function RunItYourselfPage() {
-  const run = getCourse().extras.find((extra) => extra.id === "run");
-  const first = getCourse().lessons[0];
+  const course = getCourse();
+  const run = course.extras.find((extra) => extra.id === "run");
+  const first = course.lessons[0];
 
   return (
-    <main id="main" tabIndex={-1} className="page-frame pb-8 outline-none">
-      <header className="page-header max-w-[760px]">
+    <main id="main" tabIndex={-1} className="page-frame pb-16 outline-none">
+      <header className="page-header">
         <h1 className="page-title">Run it yourself</h1>
         <p className="page-lead">
-          Train a robot arm in a simulator and watch it pick up what you name. Entirely optional: the course teaches
-          every idea without any of this.
+          Train a simulated arm to pick up the object you name. Then move the object while the arm is reaching
+          and see if it changes course.
         </p>
-        {first ? (
-          <p className="mt-6 text-16 text-ink-muted">
-            New here?{" "}
-            <Link href={`/learn/${first.slug}`} className="text-link">
-              Start with lesson 1
-            </Link>{" "}
-            instead; come back when you want to see it run.
-          </p>
-        ) : null}
+        <p className="page-related">
+          <Link className="text-link" href="/figures#arm-replay">Preview a grasp in 3D</Link>
+          {first ? <Link href={`/learn/${first.slug}`} className="text-link">Take lesson 1 without code</Link> : null}
+        </p>
       </header>
 
-      <section aria-labelledby="steps-title" className="mt-14 max-w-[760px]">
-        <h2 id="steps-title" className="run-section-title">
-          Five steps
-        </h2>
-        <p className="run-section-lead">
-          You need a Linux computer with an NVIDIA graphics card and a copy of the{" "}
-          <a href={site.tutorialRepo} className="text-link">
-            code on GitHub
-          </a>
-          . Each step is one command; open it when you are ready to run it.
-        </p>
-        <ol className="run-steps">
-          {RECIPE_STEPS.map((step, index) => (
-            <li key={step.title} className="run-step">
-              <span className="run-step-number" aria-hidden="true">
-                {index + 1}
-              </span>
-              <div className="min-w-0">
-                <h3 className="run-step-title">{step.title}</h3>
-                <p className="run-step-text">{step.text}</p>
-                <StepCommand command={step.command} />
-              </div>
-            </li>
-          ))}
-        </ol>
-        <RecipeResult />
-      </section>
+      <div className="run-layout">
+        <aside className="run-prerequisites" aria-labelledby="requirements">
+          <h2 id="requirements">Before you start</h2>
+          <ul>
+            <li>A Linux computer with an NVIDIA graphics card</li>
+            <li>The <code>uv</code> package manager</li>
+            <li>Several hours for training</li>
+          </ul>
+          <a href={site.tutorialRepo} className="button button-primary">Get the code on GitHub</a>
+          <p>
+            Open a terminal in the project folder. Run each command there, in order.{" "}
+            <a className="text-link" href="#guides-title">See the setup guides</a>
+          </p>
+        </aside>
 
-      <section aria-labelledby="guides-title" className="mt-20 max-w-[760px]">
-        <h2 id="guides-title" className="run-section-title">
-          The guides
-        </h2>
-        <p className="run-section-lead">Every detail, for when a step does something you did not expect.</p>
+        <section aria-labelledby="steps-title" className="min-w-0">
+          <h2 id="steps-title" className="run-section-title">From examples to a working grasp</h2>
+          <ol className="run-steps">
+            {RECIPE_STEPS.map((step, index) => (
+              <li key={step.title} className="run-step">
+                <span className="run-step-number" aria-hidden="true">{index + 1}</span>
+                <div className="min-w-0">
+                  <h3 className="run-step-title">{step.title}</h3>
+                  <p className="run-step-text">{step.text}</p>
+                  <StepCommand command={step.command} />
+                </div>
+              </li>
+            ))}
+          </ol>
+          <RecipeResult />
+        </section>
+      </div>
+
+      <section aria-labelledby="guides-title" className="max-w-[960px]">
+        <h2 id="guides-title" className="run-section-title">Setup and troubleshooting</h2>
+        <p className="run-section-lead">Find the full instructions for a step or look up a simulator option.</p>
         <ul className="run-guides">
           {(run?.chapters ?? []).map((chapter) => (
             <li key={chapter.slug}>
-              <Link href={`/learn/${chapter.slug}`} className="deeper-link">
-                <span className="deeper-link-title">{chapter.title}</span>
-                <span className="deeper-link-text">{chapter.blurb}</span>
+              <Link href={`/learn/${chapter.slug}`}>
+                <strong>{chapter.title}</strong>
+                <span>{chapter.blurb}</span>
               </Link>
             </li>
           ))}
           <li>
-            <a href={repoUrl("README.md")} className="deeper-link">
-              <span className="deeper-link-title">The README</span>
-              <span className="deeper-link-text">Where these commands come from, with the rest of the options.</span>
+            <a href={repoUrl("README.md")}>
+              <strong>Project README</strong>
+              <span>The original commands and their other options.</span>
             </a>
           </li>
           <li>
-            <a href={repoUrl("sim/pickup/README.md")} className="deeper-link">
-              <span className="deeper-link-title">The simulator&rsquo;s README</span>
-              <span className="deeper-link-text">The tasks, the scenes and every script.</span>
+            <a href={repoUrl("sim/pickup/README.md")}>
+              <strong>Simulator README</strong>
+              <span>How the tasks, scenes and scripts work.</span>
             </a>
           </li>
         </ul>

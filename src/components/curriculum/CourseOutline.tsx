@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ModuleArt } from "@/components/landing/ModuleArt";
+import { Glyph } from "@/components/ui/Glyph";
 import type { CourseOutline as Outline } from "@/lib/course";
 
 export interface LessonFacts {
@@ -20,20 +22,20 @@ export function CourseOutline({ course, ready }: { course: Outline; ready: Reado
         return (
           <section key={module.id} id={module.id} aria-labelledby={`${module.id}-title`} className="course-module">
             <header className="course-module-head">
-              <span className="course-module-number" aria-hidden="true">
-                {module.number}
-              </span>
-              <div>
-                <h2 id={`${module.id}-title`} className="course-module-title">
-                  <span className="sr-only">Module {module.number}: </span>
-                  {module.title}
-                </h2>
-                <p className="course-module-about">{module.about}</p>
-                <p className="course-module-facts">
-                  {module.lessons.length} {module.lessons.length === 1 ? "lesson" : "lessons"}
-                  {written > 0 ? `, ${written} ready${minutes > 0 ? `, about ${minutes} min` : ""}` : ""}
-                </p>
+              <h2 id={`${module.id}-title`} className="course-module-title">
+                <span className="sr-only">Module </span>
+                <span className="course-module-number">{module.number}</span>
+                {module.title}
+              </h2>
+              <div className="course-module-art" aria-hidden="true">
+                <ModuleArt id={module.id} />
               </div>
+              <p className="course-module-about">{module.about}</p>
+              <p className="course-module-facts">
+                {module.lessons.length} {module.lessons.length === 1 ? "lesson" : "lessons"}
+                {written < module.lessons.length ? `, ${written} ready` : ""}
+                {minutes > 0 ? <span><Glyph name="clock" size={15} /> About {minutes} min</span> : null}
+              </p>
             </header>
             <ol className="course-path">
               {module.lessons.map((lesson) => {
@@ -46,8 +48,7 @@ export function CourseOutline({ course, ready }: { course: Outline; ready: Reado
                     data-ready={facts ? "" : undefined}
                     data-first={isFirst ? "" : undefined}
                   >
-                    <span className="course-step-node" aria-hidden="true" />
-                    <Link href={`/learn/${lesson.slug}`} className="course-step-link">
+                    <Link prefetch={false} href={`/learn/${lesson.slug}`} className="course-step-link">
                       <span className="course-step-number">
                         <span className="sr-only">Lesson </span>
                         {lesson.number}
@@ -62,6 +63,7 @@ export function CourseOutline({ course, ready }: { course: Outline; ready: Reado
                       <span className="course-step-meta">
                         {facts ? `${facts.minutes} min` : <span className="course-soon">Being written</span>}
                       </span>
+                      <Glyph name="chevron" className="course-step-arrow" size={16} />
                     </Link>
                   </li>
                 );
@@ -85,7 +87,7 @@ export function CourseExtras({ course }: { course: Outline }) {
       <h2 id="extras-title" className="course-extras-title">
         Beyond the course
       </h2>
-      <p className="course-extras-lead">Optional. Come back to these whenever you are curious.</p>
+      <p className="course-extras-lead">Look up a term, explore the results or run the code yourself.</p>
       <div className="course-extras-grid">
         {groups.map((extra) => (
           <div key={extra.id} className="extra-card">
@@ -125,7 +127,7 @@ export function CourseExtras({ course }: { course: Outline }) {
             </li>
             <li>
               <Link href="/notes" className="text-link">
-                Field notes: what worked and what did not
+                Field notes from the experiments
               </Link>
             </li>
           </ul>

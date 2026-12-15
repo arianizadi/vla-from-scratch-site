@@ -17,7 +17,7 @@ export interface ChartProps {
   onKeyDown: (event: KeyboardEvent<HTMLElement>, id: string) => void;
   /** Called with each entry's button; returns the cleanup for when the button goes. */
   registerEntry: (id: string, element: HTMLButtonElement | null) => (() => void) | undefined;
-  entryLabel: (entry: Entry) => string;
+  entryLabel: (entry: Entry, detailsOnly?: boolean) => string;
   /** id of the element that describes the focused entry. */
   detailsId: string;
 }

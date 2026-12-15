@@ -6,17 +6,17 @@
  */
 
 import { ImageResponse } from "next/og";
+import { Mark } from "@/components/site/Mark";
 import { site } from "@/lib/site";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
-const INK = "#15171e";
-const PAPER = "#f3f4f7";
-const MUTED = "#4e5563";
-const LANGUAGE = "#2d5be3";
-const VISION = "#087b6e";
-const ACTION = "#c04710";
-const MARK = "#ffd43b";
+const INK = "#101e38";
+const PAPER = "#f9fbff";
+const MUTED = "#3e506a";
+const LANGUAGE = "#1c51d1";
+const VISION = "#057368";
+const ACTION = "#b13c0a";
 
 function Chip({ text, color }: { text: string; color: string }) {
   return (
@@ -65,11 +65,7 @@ export function ogImage({ kicker, title, line }: { kicker?: string; title: strin
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <svg width="56" height="56" viewBox="0 0 28 28">
-            <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="8" fill={INK} />
-            <path d="M14 5v4M8 9h12M9 9v8M19 9v8" fill="none" stroke={PAPER} strokeWidth="2.2" strokeLinecap="round" />
-            <rect x="11" y="16" width="6" height="6" rx="1.6" fill={MARK} />
-          </svg>
+          <Mark size={56} />
           <div style={{ display: "flex", fontSize: 32, fontWeight: 700 }}>{site.name}</div>
         </div>
 

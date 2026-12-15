@@ -3,10 +3,10 @@
 import { AnimationFrame, Bracket, Dot, Gripper, Label, Path, Thing } from "@/animations";
 
 const TABLE = 228;
-const START: [number, number] = [84, 96];
+const START: [number, number] = [84, 110];
 const CUBE_A = 330;
 const CUBE_B = 196;
-const END_Y = 190;
+const END_Y = 184;
 
 function reachPath(endX: number): string {
   return `M${START[0]} ${START[1]}Q${(START[0] + endX) / 2 + 20} ${START[1] - 30} ${endX} ${END_Y}`;
@@ -29,7 +29,6 @@ export function CopyTheExpert() {
         "Nudge the model so its guess lands closer.",
         "Thousands of demonstrations later, it gets new scenes right too.",
       ]}
-      hold={[2200, 2200, 2200, 2400, 3400]}
       size={[480, 280]}
     >
       {(step) => {
@@ -42,11 +41,17 @@ export function CopyTheExpert() {
             <Thing kind="cube" x={cube} y={TABLE} tone="action" size={30} active />
             <Gripper x={START[0]} y={START[1] - 42} open={1} tone="ink" />
 
-            <Path d={reachPath(CUBE_A)} tone="action" dashed drawn={!sceneB} />
-            <Dot x={CUBE_A} y={END_Y} r={5} tone="action" opacity={sceneB ? 0 : 1} />
-            <Label x={CUBE_A - 8} y={58} tone="action" size={14} weight={700} anchor="end" opacity={sceneB ? 0 : 1}>
-              {"expert's move"}
+            <path d="M32 30H74" className="t-action a-stroke" strokeWidth={3} strokeDasharray="5 4" />
+            <Label x={86} y={30} tone="action" size={16} weight={700} anchor="start">
+              Expert
             </Label>
+            <Path d="M248 30H290" tone="accent" width={3} drawn={step >= 1} />
+            <Label x={302} y={30} tone="accent" size={16} weight={700} anchor="start" opacity={step >= 1 ? 1 : 0}>
+              Model’s guess
+            </Label>
+
+            <Path d={reachPath(CUBE_A)} tone="action" width={3} dashed drawn={!sceneB} />
+            <Dot x={CUBE_A} y={END_Y} r={5} tone="action" opacity={sceneB ? 0 : 1} />
 
             {GUESSES.map((guess, index) => (
               <Path
@@ -59,17 +64,14 @@ export function CopyTheExpert() {
               />
             ))}
             <Dot x={gapEnd} y={END_Y} r={5} tone="accent" opacity={step >= 1 && !sceneB ? 1 : 0} />
-            <Label x={gapEnd + 6} y={END_Y - 26} tone="accent" size={14} weight={700} anchor="middle" opacity={step >= 1 && !sceneB ? 1 : 0}>
-              guess
-            </Label>
 
             <Bracket x1={CUBE_A} x2={gapEnd} y={TABLE + 18} label="error" below tone="ink" opacity={step >= 2 && !sceneB ? 1 : 0} />
 
-            <Path d={reachPath(CUBE_B)} tone="action" dashed drawn={sceneB} />
+            <Path d={reachPath(CUBE_B)} tone="action" width={5} dashed drawn={sceneB} />
             <Path d={reachPath(CUBE_B)} tone="accent" width={2.5} drawn={sceneB} delay={300} />
             <Dot x={CUBE_B} y={END_Y} r={5} tone="accent" opacity={sceneB ? 1 : 0} delay={700} />
-            <Label x={CUBE_B + 120} y={TABLE + 26} tone="success" size={14} weight={700} opacity={sceneB ? 1 : 0} delay={700}>
-              new scene: guess = expert
+            <Label x={240} y={TABLE + 26} tone="success" size={16} weight={700} opacity={sceneB ? 1 : 0} delay={700}>
+              The two paths match on a new table
             </Label>
           </>
         );

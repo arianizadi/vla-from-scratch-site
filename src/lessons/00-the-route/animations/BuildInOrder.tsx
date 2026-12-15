@@ -1,82 +1,82 @@
 "use client";
 
-import { AnimationFrame, Box, Cells, Chip, Label, Path, stagger } from "@/animations";
+import { AnimationFrame, Arrow, Box, Chip, Gripper, Label, Move, Path, Thing } from "@/animations";
 
-const BOX_W = 120;
-const BOX_H = 62;
-const BOX_Y = 168;
-const APART = [86, 240, 394];
-const JOINED = [120, 240, 360];
 const PARTS = [
-  { label: "reads words", tone: "language" as const, number: "1" },
-  { label: "sees images", tone: "vision" as const, number: "2" },
-  { label: "makes moves", tone: "action" as const, number: "3" },
-];
-const PATCHES = [
-  [0.2, 0.6, 0.3],
-  [0.5, 0.9, 0.4],
-];
+  { label: "Language", action: "reads words", tone: "language" },
+  { label: "Vision", action: "sees images", tone: "vision" },
+  { label: "Action", action: "moves the arm", tone: "action" },
+] as const;
 
 export function BuildInOrder() {
   return (
     <AnimationFrame
       title="The course, piece by piece"
-      description="The course builds three parts in order: one that reads words, one that sees images, and one that makes moves. At the end the three are joined into one vision-language-action model."
+      description="The course builds three parts in order. One reads words, one sees images and one makes moves. Together they form a vision-language-action model."
       steps={[
-        "First: a part that reads words.",
-        "Second: a part that sees images.",
-        "Third: a part that turns both into moves.",
-        "Then join them: one vision-language-action model.",
+        "Start with language. The words tell the robot which object you want.",
+        "Add vision. The camera shows where the red cube is.",
+        "The action part uses the picture and the words to guide the gripper.",
+        "Put them together and you have a vision-language-action model, or VLA.",
       ]}
-      size={[480, 280]}
+      size={[480, 260]}
     >
       {(step) => {
-        const joined = step >= 3;
+        const joined = step === 3;
+        const positions = [
+          [240, 325, 395],
+          [155, 325, 395],
+          [85, 240, 395],
+          [108, 240, 372],
+        ][step];
         return (
           <>
-            {/* What each part works on, above it */}
-            <Chip x={APART[0]} y={70} text="red cube" tone="language" size={15} opacity={step >= 0 && !joined ? 1 : 0} />
-            <g className="a-t" style={{ opacity: step >= 1 && !joined ? 1 : 0 }}>
-              {PATCHES.map((row, index) => (
-                <Cells key={index} x={APART[1]} y={60 + index * 22} values={row} tone="vision" cell={19} gap={3} />
-              ))}
-            </g>
-            <Path d={`M${APART[2] - 44} 92C${APART[2] - 20} 40 ${APART[2] + 10} 96 ${APART[2] + 44} 52`} tone="action" width={3} drawn={step >= 2 && !joined} opacity={step >= 2 && !joined ? 1 : 0} />
+            <Move x={positions[0]} y={56}>
+              <Chip x={0} y={0} text="red cube" tone="language" size={16} />
+            </Move>
+            <Move x={positions[1]} y={56} opacity={step >= 1 ? 1 : 0}>
+              <rect x={-56} y={-30} width={112} height={60} rx={8} strokeWidth={1.5} className="t-vision a-fill-soft a-stroke" />
+              <Path d="M-56 15H56" tone="vision" width={1.5} />
+              <Thing kind="can" x={-34} y={15} size={20} tone="vision" />
+              <Thing kind="cube" x={0} y={15} size={20} tone="vision" />
+              <Thing kind="nut" x={34} y={15} size={20} tone="vision" />
+            </Move>
+            <Move x={positions[2]} y={56} opacity={step >= 2 ? 1 : 0}>
+              <Thing kind="cube" x={0} y={22} size={28} tone="action" />
+              <Gripper x={0} y={-28} open={0.74} />
+            </Move>
 
             {PARTS.map((part, index) => (
-              <Box
-                key={part.label}
-                x={joined ? JOINED[index] : APART[index]}
-                y={BOX_Y}
-                w={BOX_W}
-                h={BOX_H}
-                label={part.label}
-                sub={`part ${part.number}`}
-                tone={part.tone}
-                filled
-                radius={joined ? 4 : 12}
-                opacity={step >= index ? 1 : 0.12}
-                active={step === index}
-                delay={joined ? stagger(index, 60) : 0}
-              />
+              <Move key={part.label} x={positions[index]} opacity={step >= index ? 1 : 0}>
+                <Arrow from={[0, 93]} to={[0, 115]} tone={part.tone} drawn={step >= index && !joined} />
+                <Box
+                  x={0}
+                  y={154}
+                  w={132}
+                  h={64}
+                  label={part.label}
+                  sub={part.action}
+                  tone={part.tone}
+                  filled
+                  radius={joined ? 3 : 10}
+                  active={step === index}
+                />
+              </Move>
             ))}
 
             <rect
               className="a-t t-ink a-stroke"
-              x={JOINED[0] - BOX_W / 2 - 8}
-              y={BOX_Y - BOX_H / 2 - 8}
-              width={JOINED[2] - JOINED[0] + BOX_W + 16}
-              height={BOX_H + 16}
-              rx={16}
+              x={34}
+              y={114}
+              width={412}
+              height={80}
+              rx={12}
               fill="none"
-              strokeWidth={2.5}
+              strokeWidth={2}
               style={{ opacity: joined ? 1 : 0, transitionDelay: joined ? "300ms" : undefined }}
             />
-            <Label x={240} y={84} tone="ink" size={17} weight={700} opacity={joined ? 1 : 0} delay={400}>
-              one model that sees, reads and acts
-            </Label>
-            <Label x={240} y={110} tone="muted" size={14} opacity={joined ? 1 : 0} delay={500}>
-              a vision-language-action model
+            <Label x={240} y={224} tone="ink" size={18} weight={700} opacity={joined ? 1 : 0} delay={400}>
+              One model sees, reads and acts
             </Label>
           </>
         );

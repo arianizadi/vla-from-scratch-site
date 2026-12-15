@@ -85,9 +85,10 @@ const SUMMARY = (() => {
   );
 })();
 
-function entryLabel(entry: Entry): string {
+function entryLabel(entry: Entry, detailsOnly = false): string {
   const strand = STRAND_BY_ID.get(entry.strand)?.label ?? "";
-  return `${entry.name}${entry.kind ? ` (${entry.kind})` : ""}, ${entry.who}, ${entry.year}. ${strand}. ${entry.line}`;
+  const detail = `${entry.year}${entry.kind ? ` (${entry.kind})` : ""}. ${strand}. ${entry.line}`;
+  return detailsOnly ? detail : `${entry.name}, ${entry.who}, ${detail}`;
 }
 
 /** The status after a year change. `news` is false for the whole history shown without a change of year (Reset, cleared focus). */

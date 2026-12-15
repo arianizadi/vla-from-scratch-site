@@ -65,19 +65,19 @@ export function LabSection({ id, number, title, read, chapters, notes, children 
       {notebookAnchors(id).map((anchor) => (
         <span key={anchor} id={anchor} aria-hidden="true" />
       ))}
-      <div className="lab-plain-kicker">
-        <span className="lab-plain-number" aria-hidden="true">
-          {number}
-        </span>
-        <span>{title}</span>
-        <a href={`#${id}`} className={styles.rowLink} aria-label={`Link to section: ${title}`}>
-          #
+      <div className="lab-finding-heading">
+        <span className="lab-plain-number" aria-hidden="true">{number}</span>
+        <h2 id={`${id}-title`} className="lab-plain-headline">
+          {plain ? <span className="sr-only">{title}. </span> : null}
+          {plain?.headline ?? title}
+        </h2>
+        <a href={`#${id}`} className="lab-finding-link" aria-label={`Link to section ${number}, ${title}`}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M9 15l6-6M8 10l-3 3a4.24 4.24 0 0 0 6 6l3-3M16 14l3-3a4.24 4.24 0 0 0-6-6l-3 3" />
+          </svg>
         </a>
       </div>
-      <h2 id={`${id}-title`} className="lab-plain-headline">
-        <span className="sr-only">{title}: </span>
-        {plain?.headline ?? title}
-      </h2>
       {plain || big ? (
         <div className="lab-plain-body">
           {plain ? <p className="lab-plain-meaning">{plain.meaning}</p> : null}

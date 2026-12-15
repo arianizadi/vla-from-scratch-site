@@ -1,6 +1,10 @@
+import { poster } from "@/lib/poster";
 import Link from "next/link";
-import { bigNumbers } from "@/components/landing/Findings";
+import { resultsHref } from "@/components/landing/statements";
+import { Reveal } from "@/components/ui/Reveal";
+import { findings } from "@/data/lab";
 import { pruning } from "@/data/notebook";
+import { evaluationDefaults } from "@/data/runs";
 import type { Count } from "@/data/types";
 import { SECTIONS } from "./sections";
 import "./glance.css";
@@ -13,12 +17,76 @@ function span(counts: Count[]): { value: string; of: number } {
   return { value: low === high ? `${low}` : `${low}–${high}`, of: counts[0]?.episodes ?? 100 };
 }
 
-/**
- * The top of the lab page: the newest results (pruning a potted plant) as
- * plain headlines with one big number each, the two newest films, and below
- * them the first headline results. Every number comes from notebook.json or
- * findings.json.
- */
+/** The same policy at four checkpoints, separate from the earlier baseline test. */
+function PickupResults() {
+  const first = findings.find((entry) => entry.id === "expert-first");
+  const expert = first?.rows.find((row) => row.reference);
+  const scratch = first?.rows.find((row) => /from scratch/i.test(row.label));
+  const training = findings.find((entry) => entry.id === "arrives-late");
+  if (!training?.rows.length) return null;
+
+  return (
+    <section id="pickup-results" className="lab-pickup" aria-labelledby="pickup-heading">
+      <h2 id="pickup-heading" className="glance-heading">When does the arm start picking up the right object?</h2>
+      <p className="glance-lead">
+        We tested saved versions of the same model on unfamiliar layouts as training progressed.
+        Each bar shows how often the arm picked up the object named in the instruction.
+      </p>
+      <figure className="pickup-plot">
+        <figcaption>Successful attempts by training stage</figcaption>
+        <ul>
+          {training.rows.map((row) => (
+            <li key={row.label}>
+              <span>{row.label.replace(", the final checkpoint", "").replace(" training samples", "")}</span>
+              <span className="pickup-track" aria-hidden="true">
+                <span style={{ width: `${row.percent}%` }} />
+              </span>
+              <strong>{row.result}</strong>
+            </li>
+          ))}
+        </ul>
+        <p>
+          Each M stands for a million training samples. We tested the averaged model weights on {evaluationDefaults.episodes} unseen layouts.{" "}
+          <a href={resultsHref(training.section).replace(/^\/lab/, "")} className="text-link">See the test results</a>
+        </p>
+      </figure>
+      {first && expert && scratch ? (
+        <p className="pickup-context">
+          <strong>How we checked the test.</strong> In an earlier experiment,
+          a robot following hand-written rules succeeded in {expert.result} attempts.
+          The first model trained from scratch managed {scratch.result}.{" "}
+          <a href={resultsHref(first.section).replace(/^\/lab/, "")} className="text-link">Compare the two approaches</a>
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+function Film({ film }: { film: { name: string; size: number[]; title: string; caption: string } }) {
+  return (
+    <figure className="lab-glance-film">
+      <video
+        controls
+        preload="none"
+        playsInline
+        muted
+        poster={poster(film.name)}
+        width={film.size[0]}
+        height={film.size[1]}
+        aria-label={film.title}
+      >
+        <source src={`/video/${film.name}.mp4`} type="video/mp4" />
+        <a href={`/video/${film.name}.mp4`} className="text-link">
+          {film.title} (MP4)
+        </a>
+      </video>
+      <figcaption>
+        <strong>{film.title}.</strong> {film.caption}
+      </figcaption>
+    </figure>
+  );
+}
+
 export function LabGlance() {
   const one = span(pruning.one.pruned);
   const turn = span(pruning.turn.pruned);
@@ -31,7 +99,7 @@ export function LabGlance() {
   const reason = pruning.reasoning;
   const robust = pruning.robustness;
   const looks = span([...robust.lighting, ...robust.camera, ...robust.bench]);
-  const percent = (count: { successes: number; episodes: number }) => Math.round((100 * count.successes) / count.episodes);
+  const movedCamera = span(robust.pretrainedPaired.camera);
 
   const results = [
     {
@@ -50,31 +118,32 @@ export function LabGlance() {
       value: full.value,
       of: full.of,
       title: "It prunes the whole plant.",
-      text: "Two or three shoots: turn, cut, turn, cut. This needed a longer training run. Two of three runs land near 80; the third learned late. Most misses run out of time.",
+      text: "The robot has to turn and cut repeatedly to reach two or three shoots. It took longer to learn this task. Two runs finished near 80 successes and the third improved late. Most failed attempts ran out of time.",
     },
     {
       value: memory.value,
       of: memory.of,
       title: "A one-second memory makes it more reliable.",
-      text: `The robot also sees the picture from one second ago. Over three training runs it prunes ${pruning.full.memory.pruned.map((c) => c.successes).join(", ")} plants out of 100, against ${without.join(", ")} without that memory: the best pruning scores so far.`,
+      text: `The robot also sees the picture from one second ago. Over three training runs it prunes ${pruning.full.memory.pruned.map((c) => c.successes).join(", ")} plants out of ${memory.of}. Without that memory the same test gave ${without.join(", ")} successes.`,
     },
     {
-      value: `${percent(reason.v2.trained)}`,
-      of: 100,
+      id: "reasoning",
+      value: reason.v2.trained.successes,
+      of: reason.v2.trained.episodes,
       title: "It reasons, then acts.",
-      text: `Harder instructions, like "cut the second shoot from the top" or "read the label in the pot and cut the shoot it names". Small trained eyes list the plant's parts and a memory keeps them (even a label that has turned out of view); a language model rewrites the instruction as a tiny program; code picks the shoot, and the small policy cuts it (sent back to start if it heads for a shoot it cannot reach). ${reason.v2.trained.successes} of ${reason.v2.trained.episodes} tries, and ${reason.v2.heldout.successes} of ${reason.v2.heldout.episodes} with instructions it never saw in training. Without reasoning: ${percent(reason.baseline)} in 100.`,
+      text: `For “cut the second shoot from the top” or “cut the shoot named on the label”, a vision model lists the parts of the plant. The robot remembers what it read even after the label turns out of view. A language model writes a short program to choose the shoot. The robot then makes the cut, restarting if it reaches for a shoot it cannot get to. It averaged ${reason.v2.trained.successes} of ${reason.v2.trained.episodes} with familiar instructions and ${reason.v2.heldout.successes} of ${reason.v2.heldout.episodes} with new ones. Without reasoning it solved ${reason.baseline.successes} of ${reason.baseline.episodes}.`,
     },
     {
-      value: span(robust.pretrainedPaired.camera).value,
-      of: 100,
-      title: "It keeps working when the room looks different.",
-      text: `Our own pruning policy fails almost every time when the lighting, the camera's position or the bench changes (${looks.value} of 100). Built on a frozen pretrained image model (DINOv2) and trained on the same demonstrations drawn again under other lights, camera poses and benches, it keeps most of its success: ${robust.pretrainedPaired.plain.map((c) => c.successes).join(" and ")} of 100 in its own room over two training runs, ${robust.pretrainedPaired.lighting.map((c) => c.successes).join(" and ")} under new lighting, ${robust.pretrainedPaired.camera.map((c) => c.successes).join(" and ")} with the camera moved, and ${robust.pretrainedPaired.bench.map((c) => c.successes).join(" and ")} on another bench, the hardest change.`,
+      value: movedCamera.value,
+      of: movedCamera.of,
+      title: "A pretrained vision model helps when the camera moves.",
+      text: `Changing the lights, camera position or bench brought the original model down to ${looks.value} successes in ${looks.of} attempts. We kept the pretrained image model (DINOv2) fixed and trained the robot on the same demonstrations rendered in different rooms. In two runs it scored ${robust.pretrainedPaired.plain.map((c) => c.successes).join(" and ")} of ${movedCamera.of} in the original room, ${robust.pretrainedPaired.lighting.map((c) => c.successes).join(" and ")} with new lighting, ${robust.pretrainedPaired.camera.map((c) => c.successes).join(" and ")} with the camera moved and ${robust.pretrainedPaired.bench.map((c) => c.successes).join(" and ")} on a different bench.`,
     },
     {
       value: named.value,
       of: named.of,
       title: "It cuts the shoot you name.",
-      text: `"Cut the lowest shoot": it picks the right one far more often than chance. With wordings it never saw it manages ${heldout.value}, because new words like "bottom" are not in its vocabulary.`,
+      text: `For “cut the lowest shoot” it chooses the right shoot far more often than chance. With unfamiliar phrasing it manages ${heldout.value} of ${heldout.of} attempts. Its vocabulary lacks words such as “bottom”.`,
     },
   ];
 
@@ -105,78 +174,43 @@ export function LabGlance() {
     },
   ];
 
-  const earlier = bigNumbers();
-
   return (
-    <section aria-labelledby="glance-title" className="lab-glance prune-glance">
-      <p className="prune-kicker">Newest</p>
-      <h2 id="glance-title" className="prune-title">
-        A robot learns to prune a potted plant
-      </h2>
-      <p className="prune-lead">
-        The plant stands on a turntable with two buttons. The robot must cut every side shoot off the main stem and
-        leave the flower untouched: touching the flower counts as a failure.
-      </p>
-
-      <ul className="prune-results">
-        {results.map((result) => (
-          <li key={result.title} className="prune-result">
-            <p className="prune-number">
-              <span className="prune-number-value">{result.value}</span>
-              <span className="prune-number-of">of {result.of} tries</span>
-            </p>
-            <h3 className="prune-result-title">{result.title}</h3>
-            <p className="prune-result-text">{result.text}</p>
-          </li>
-        ))}
-      </ul>
-
-      <div className="prune-films">
-        {films.map((film) => (
-          <figure key={film.name} className="lab-glance-film">
-            <video
-              controls
-              preload="none"
-              playsInline
-              muted
-              poster={`/video/${film.name}.jpg`}
-              width={film.size[0]}
-              height={film.size[1]}
-              aria-label={film.title}
-            >
-              <source src={`/video/${film.name}.mp4`} type="video/mp4" />
-              <a href={`/video/${film.name}.mp4`} className="text-link">
-                {film.title} (MP4)
-              </a>
-            </video>
-            <figcaption>
-              <strong>{film.title}.</strong> {film.caption}
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-      <p className="prune-note">
-        In every film a script opens the jaws and pulls the arm back after the last cut, so you can see the plant.{" "}
+    <>
+      <PickupResults />
+      <section id="pruning-results" aria-labelledby="glance-title" className="prune-glance">
+        <h2 id="glance-title" className="glance-heading">Can the robot prune a plant?</h2>
+        <p className="glance-lead">
+          In the next task, the robot uses two buttons to turn the plant. It has to cut the side shoots
+          without touching the flower. Watch how it remembers a label even after the pot turns.
+        </p>
+        <Film film={films[0]} />
+        <p className="prune-note">
+          After the final cut, a script opens the gripper and pulls it back to show the plant in each film.
+        </p>
+        <Reveal label="Show more pruning videos" detail={films.length - 1}>
+          <div className="prune-films">
+            {films.slice(1).map((film) => <Film key={film.name} film={film} />)}
+          </div>
+        </Reveal>
+        <h3 className="prune-results-heading">What changed the success rate?</h3>
+        <p className="prune-note">
+          Each result counts successful attempts. A range shows the lowest and highest counts across training runs.
+        </p>
+        <ul className="prune-results">
+          {results.map((result) => (
+            <li id={result.id} key={result.title}>
+              <h4>{result.title}</h4>
+              <p className="prune-number">
+                <strong>{result.value}</strong> of {result.of} tries
+              </p>
+              <p className="prune-explanation">{result.text}</p>
+            </li>
+          ))}
+        </ul>
         <Link href={`#${SECTIONS.flower.id}`} className="text-link">
-          Every step toward pruning, with its numbers
+          See every step toward pruning and its measurements
         </Link>
-      </p>
-
-      {earlier.length > 0 ? (
-        <div className="prune-earlier">
-          <h3 className="prune-earlier-title">Where it started: picking up the object a sentence names</h3>
-          <ul className="big-numbers lab-glance-numbers">
-            {earlier.map((item) => (
-              <li key={item.value}>
-                <a href={item.href.replace(/^\/lab/, "")} className="big-number">
-                  <span className="big-number-value">{item.value}</span>
-                  <span className="big-number-caption">{item.caption}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-    </section>
+      </section>
+    </>
   );
 }

@@ -195,8 +195,6 @@ export function Loop({ current, item, tokenKey, fadeIn, onSelect, controlsId, hi
                 tabIndex={here ? 0 : -1}
                 className={`pl-card ${station.kind === "file" ? "pl-file" : ""}`}
                 aria-current={here ? "step" : undefined}
-                // The card's own text runs together ("2Demonstrationsepisode_*.parquet"): name it in words.
-                aria-label={`Station ${index + 1} of ${STATIONS.length}: ${station.name}, ${station.tag}${here ? `; the item is here: ${item}` : ""}`}
                 aria-controls={controlsId}
                 aria-describedby={hintId}
                 onClick={() => onSelect(station.id)}
@@ -204,10 +202,10 @@ export function Loop({ current, item, tokenKey, fadeIn, onSelect, controlsId, hi
               >
                 <span aria-hidden="true" className="pl-shape" />
                 {station.kind === "file" ? <span aria-hidden="true" className="pl-fold" /> : null}
-                <span className="pl-num">{index + 1}</span>
-                <span className="pl-name">{station.name}</span>
-                <span className="pl-tag">{station.tag}</span>
-                <span className="pl-slot" aria-hidden="true">
+                <span className="pl-num">{index + 1}</span>{" "}
+                <span className="pl-name">{station.name}</span>{" "}
+                <span className="pl-tag">{station.tag}</span>{" "}
+                <span className="pl-slot">
                   {here ? (
                     <motion.span
                       layoutId={tokenKey}

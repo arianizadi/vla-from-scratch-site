@@ -65,8 +65,7 @@ function Missing() {
       <div className="max-w-[680px] pt-10 lg:pt-14">
         <h1 className="page-title">Field notes</h1>
         <p className="page-lead">
-          The notes have not been copied into the site yet. Run <code>npm run sync:content</code> to copy them from
-          the tutorial, or read them{" "}
+          The notes are unavailable here. Read them{" "}
           <a href={repoUrl(NOTES_REPO_PATH)} className="text-link">
             in the repository
           </a>
@@ -105,27 +104,19 @@ export default function NotesPage() {
       <NotesNav groups={navGroups(notes.sections)} title={notes.title || "Field notes"} />
       <main id="main" tabIndex={-1} className="min-w-0 pb-8 outline-none">
         <article className="notes">
-          <header className="max-w-[680px] pt-8 lg:pt-12">
-            <h1 className="page-title">
-              {notes.title || "Field notes"}
-            </h1>
+          <header className="page-header">
+            <h1 className="page-title">{notes.title || "Field notes"}</h1>
             <p className="page-lead">
-              What worked, what did not and what we got wrong while teaching a robot arm to pick things up. Each note
-              in one plain line; open it for the full story and the measurements.
+              What worked, what failed and which assumptions changed as we taught the arm to pick things up.
+              Open a note to see the evidence behind it.
             </p>
-            <ul className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-14 text-ink-muted">
-              <li>Part of the experiments behind the lessons</li>
-              <li>
-                <Link href="/lab" className="text-link">
-                  Experiments
-                </Link>
-              </li>
-              <li>
-                <a href={repoUrl(NOTES_REPO_PATH)} className="text-link">
-                  View source on GitHub
-                </a>
-              </li>
-            </ul>
+            <p className="page-related">
+              {entries.length > 0 ? (
+                <a href={`#${entries[0].id}`} className="text-link">Read the first of {entries.length} notes</a>
+              ) : null}
+              <Link href="/lab" className="text-link">See the experiments</Link>
+              <a href={repoUrl(NOTES_REPO_PATH)} className="text-link">View source on GitHub</a>
+            </p>
           </header>
 
           <aside aria-label="How to read these notes" className="notes-intro notes-intro-folded">
@@ -150,13 +141,13 @@ export default function NotesPage() {
                 <Link href="/lab" className="text-link">
                   The experiments
                 </Link>
-                <span className="text-ink-muted">: every finding behind these notes, in plain words, with its numbers.</span>
+                <span className="text-ink-muted">See the results and the conditions of each test.</span>
               </li>
               <li>
                 <Link href="/learn" className="text-link">
                   The course
                 </Link>
-                <span className="text-ink-muted">: each idea explained in a short lesson with an animation.</span>
+                <span className="text-ink-muted">Learn each idea in a short animated lesson.</span>
               </li>
             </ul>
             {!hasQuestions ? <StillRunning /> : null}

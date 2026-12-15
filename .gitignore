@@ -45,3 +45,6 @@ next-env.d.ts
 
 # npm is the package manager of record (package-lock.json); a local bun lockfile is not committed
 bun.lock
+
+# Local design review snapshots and working references
+.impeccable/

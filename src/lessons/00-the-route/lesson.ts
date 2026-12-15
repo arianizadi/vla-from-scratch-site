@@ -7,11 +7,11 @@ import { SeeReadMove } from "./animations/SeeReadMove";
 
 export default defineLesson({
   slug: "00-the-route",
-  idea: "A robot learns to act by copying many examples: a model looks through its camera, reads the instruction and answers with the arm's next small move.",
+  idea: "By copying examples, a robot learns to choose its next move from a camera image, your instruction and the position of its joints.",
   beats: [
     {
       title: "See, read, move",
-      text: "Think of cooking from a recipe while watching the pan. The robot's **policy**, the model that decides what to do, gets three things: a camera picture, an instruction in words, and where its own joints are. It answers with one small move for the arm.",
+      text: "Try switching from the red cube to the green can. The camera sees the same objects. Only the words change. The robot’s **policy** uses the picture, the words and its joint angles to decide which way to move.",
       animation: SeeReadMove,
     },
     {

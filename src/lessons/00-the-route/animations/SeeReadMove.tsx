@@ -1,73 +1,125 @@
 "use client";
 
-import { AnimationFrame, Arm, Arrow, Box, Cells, Chip, Label, Path, Thing, reach } from "@/animations";
+import { useState, useSyncExternalStore } from "react";
+import { AnimationFrame, Arm, Arrow, Box, Cells, Chip, Label, Move, Path, Thing, reach } from "@/animations";
 
-const TABLE = 262;
-const BASE: [number, number] = [372, TABLE];
-const LENGTHS: [number, number] = [96, 88];
-const CUBE_X = 452;
+const TABLE = 246;
+const BASE: [number, number] = [43, TABLE];
+const LENGTHS: [number, number] = [148, 87];
+const HOME = reach(BASE, [122, 132], LENGTHS);
+const TARGETS = [
+  { kind: "can", name: "green can", x: 304 },
+  { kind: "cube", name: "red cube", x: 341 },
+  { kind: "nut", name: "blue nut", x: 378 },
+] as const;
 
-const HOME = reach(BASE, [392, 168], LENGTHS);
-const STEP = reach(BASE, [438, 206], LENGTHS);
+type Target = (typeof TARGETS)[number];
+const defaultTarget = () => TARGETS[1];
+const subscribe = () => () => {};
 
-const JOINTS = [0.5, 0.3, 0.75, 0.2, 0.6, 0.45, 0.9];
-const MOVE = [0.7, 0.25, 0.55, 0.35, 0.8, 0.4, 0.9];
+function targetFromCover() {
+  try {
+    const kind = sessionStorage.getItem("vla:target");
+    return TARGETS.find((target) => target.kind === kind) ?? defaultTarget();
+  } catch {
+    return defaultTarget();
+  }
+}
 
-/** A camera picture: the table seen from the front, the cube on it. */
-function Picture({ x, y, opacity }: { x: number; y: number; opacity: number }) {
+const STEPS = [
+  "The camera shows three objects on the table.",
+  "The words tell the robot which object to pick up.",
+  "The joint angles tell it where the arm is now.",
+  "The policy uses all three inputs to choose a small move.",
+  "The words change which object the arm reaches for, even when the picture stays the same.",
+];
+
+function Inputs({ step, target }: { step: number; target: Target }) {
   return (
-    <g className="a-t" style={{ transform: `translate(${x}px, ${y}px)`, opacity }}>
-      <rect className="t-vision a-fill-soft a-stroke" x={-48} y={-33} width={96} height={66} rx={8} strokeWidth={1.5} />
-      <path className="t-vision a-stroke" d="M-48 12H48" strokeWidth={1} />
-      <rect className="t-action a-fill" x={14} y={-4} width={16} height={16} rx={2} />
-      <rect className="t-muted a-fill" x={-30} y={-8} width={11} height={20} rx={4} />
-    </g>
+    <>
+      <rect className="t-vision a-fill-soft a-stroke" x={28} y={14} width={128} height={60} rx={9} strokeWidth={1.5} />
+      <path className="t-vision a-stroke" d="M28 60H156" strokeWidth={1.5} />
+      {TARGETS.map(({ kind }, index) => (
+        <Thing key={kind} kind={kind} x={54 + index * 38} y={60} size={21} tone="vision" />
+      ))}
+      <Label x={92} y={91} tone="vision" size={15} weight={700}>camera</Label>
+
+      <Chip
+        x={92}
+        y={134}
+        width={166}
+        text={`Pick up the ${target.name}`}
+        size={14}
+        mono={false}
+        tone="language"
+        active={step === 1}
+      />
+      <Label x={92} y={164} tone="language" weight={700}>instruction</Label>
+
+      {HOME.map((angle, index) => (
+        <Move key={index} x={50 + index * 42} y={212}>
+          <circle r={16} className="t-ink a-fill-surface a-stroke" strokeWidth={1.5} />
+          <Move rotate={angle}>
+            <path d="M0 0V-12" className="t-ink a-stroke" strokeWidth={3} strokeLinecap="round" />
+            <circle r={3.5} className="t-accent a-fill" />
+          </Move>
+        </Move>
+      ))}
+      <Label x={92} y={247} tone="ink" size={15} weight={700}>joint angles</Label>
+      <Arrow from={[164, 44]} to={[225, 98]} bend={-18} tone="vision" flow={step === 0} />
+      <Arrow from={[181, 134]} to={[198, 134]} tone="language" drawn={step >= 1} />
+      <Arrow from={[158, 212]} to={[226, 171]} bend={18} tone="ink" drawn={step >= 2} />
+    </>
   );
 }
 
 export function SeeReadMove() {
+  const initial = useSyncExternalStore(subscribe, targetFromCover, defaultTarget);
+  const [selected, setSelected] = useState<Target>();
+  const target = selected ?? initial;
+  // The arm faces left as on the cover. Reflect the world position for the solver.
+  const next = reach(BASE, [480 - target.x, 190], LENGTHS);
+
   return (
     <AnimationFrame
-      title="Three things in, one move out"
-      description="A camera picture of the table, the instruction pick up the red cube, and the angles of the arm's joints go into the policy. The policy answers with one small move, a handful of numbers for the joints, and the arm makes that move toward the cube."
-      steps={[
-        "The camera shows the table.",
-        "The instruction says what to do.",
-        "The arm reports where its joints are.",
-        "The policy turns all three into one small move.",
-        "The arm makes that move.",
-      ]}
-      size={[480, 280]}
+      title="What should the robot pick up?"
+      description={`The camera image, joint angles and instruction “Pick up the ${target.name}” go into the policy. It moves the arm toward the ${target.name}. Choose another object to see how the same picture leads to a different move.`}
+      steps={STEPS}
+      size={[480, 270]}
+      controls={(goTo) => (
+        <div className="anim-targets" role="group" aria-label="Choose the object to pick up">
+          {TARGETS.map((choice) => (
+            <button
+              key={choice.kind}
+              type="button"
+              aria-pressed={choice === target}
+              onClick={() => {
+                setSelected(choice);
+                goTo(STEPS.length - 1);
+              }}
+            >
+              {choice.name[0].toUpperCase() + choice.name.slice(1)}
+            </button>
+          ))}
+        </div>
+      )}
     >
       {(step) => (
         <>
-          <Chip x={120} y={40} text="pick up the red cube" tone="language" size={14} opacity={step >= 1 ? 1 : 0.15} />
-          <Picture x={74} y={124} opacity={1} />
-          <Label x={74} y={174} tone="vision" size={14} weight={700}>
-            camera
-          </Label>
-          <Cells x={74} y={212} values={JOINTS} tone="ink" cell={10} gap={3} opacity={step >= 2 ? 1 : 0.15} />
-          <Label x={74} y={236} tone="muted" size={14} opacity={step >= 2 ? 1 : 0}>
-            joint angles
-          </Label>
+          <Inputs step={step} target={target} />
+          <Box x={245} y={134} w={82} h={62} label="policy" sub="the model" tone="ink" active={step === 3} />
+          <Arrow from={[245, 171]} to={[245, 199]} tone="action" drawn={step >= 3} />
+          <Cells x={241} y={212} values={next.map((angle) => Math.abs(angle) / 180)} tone="action" cell={13} gap={4} opacity={step >= 3 ? 1 : 0} />
+          <Label x={241} y={244} tone="action" size={15} weight={700} opacity={step >= 3 ? 1 : 0}>next move</Label>
+          <Arrow from={[272, 210]} to={[target.x, 198]} tone="action" bend={-6} drawn={step >= 3} flow={step === 4} />
 
-          <Arrow from={[150, 58]} to={[214, 112]} bend={-10} tone="language" width={1.5} drawn={step >= 1} flow={step === 3} />
-          <Arrow from={[128, 124]} to={[200, 134]} tone="vision" width={1.5} drawn={step >= 0} />
-          <Arrow from={[124, 212]} to={[204, 170]} bend={10} tone="muted" width={1.5} drawn={step >= 2} />
-
-          <Box x={250} y={140} w={96} h={64} label="policy" sub="the model" tone="ink" active={step === 3} radius={14} />
-
-          <Cells x={250} y={214} values={MOVE} tone="action" cell={10} gap={3} opacity={step >= 3 ? 1 : 0} delay={200} />
-          <Label x={250} y={238} tone="action" size={14} weight={700} opacity={step >= 3 ? 1 : 0} delay={200}>
-            next move
-          </Label>
-          <Arrow from={[250, 174]} to={[250, 198]} tone="action" width={1.5} drawn={step >= 3} />
-          <Arrow from={[298, 212]} to={[336, 196]} tone="action" width={2} drawn={step >= 3} flow={step === 4} delay={300} />
-
-          <Path d={`M306 ${TABLE}H468`} tone="faint" width={2} />
-          <Thing kind="can" x={322} y={TABLE} tone="muted" size={24} />
-          <Thing kind="cube" x={CUBE_X} y={TABLE} tone="action" size={24} active={step >= 1} />
-          <Arm base={BASE} lengths={LENGTHS} angles={step >= 4 ? STEP : HOME} tone="ink" />
+          <Path d={`M286 ${TABLE}H469`} tone="faint" width={2} />
+          {TARGETS.map(({ kind, x }) => (
+            <Thing key={kind} kind={kind} x={x} y={TABLE} tone="action" size={24} active={step >= 1 && target.kind === kind} />
+          ))}
+          <g transform="translate(480 0) scale(-1 1)">
+            <Arm base={BASE} lengths={LENGTHS} angles={step >= 4 ? next : HOME} />
+          </g>
         </>
       )}
     </AnimationFrame>

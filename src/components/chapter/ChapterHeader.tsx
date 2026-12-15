@@ -12,12 +12,11 @@ interface ChapterHeaderProps {
 export function ChapterHeader({ chapter, title, editUrl }: ChapterHeaderProps) {
   return (
     <header className="max-w-[680px] pt-8 lg:pt-10">
-      <p className="technical-kicker">Technical details</p>
-      <h1 className="page-title mt-3">{title}</h1>
+      <h1 className="page-title">{title}</h1>
       {chapter.summary ? <p className="page-lead">{chapter.summary}</p> : null}
       <ul className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-14 text-ink-muted">
         <li>{chapter.readingMinutes} min read</li>
-        <li>Code and tables are folded: open the ones you need</li>
+        <li>Open code and tables as you need them</li>
         {editUrl ? (
           <li>
             <a href={editUrl} className="text-link">

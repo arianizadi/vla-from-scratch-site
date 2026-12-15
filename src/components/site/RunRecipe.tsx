@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CodeBlock } from "@/components/markdown/CodeBlock";
+import { Reveal } from "@/components/ui/Reveal";
 import { Glyph } from "@/components/ui/Glyph";
 import { finalCheckpointRow } from "@/data/checkpoints";
 import { formatBoth, formatPercent, formatSamples } from "@/data/format";
@@ -14,7 +15,7 @@ import { run } from "@/data/runs";
  */
 export const RECIPE_STEPS = [
   {
-    title: "Install",
+    title: "Install the simulator",
     text: "Install the code and download the simulated scene: a robot arm, a table and three objects.",
     command: "uv sync --group preprocessing --group sim && sim/pickup/scripts/fetch_assets.sh",
   },
@@ -24,18 +25,18 @@ export const RECIPE_STEPS = [
     command: "sim/pickup/scripts/make_dataset.sh pick_target 4000 pick_target_4k --random_start --disturb_prob 0.5",
   },
   {
-    title: "Train",
+    title: "Train the model",
     text: "The model practises copying the examples. This runs for hours and restarts itself if it stops.",
     command: "sim/pickup/scripts/train_resilient.sh dp_vit_lang_reactive pick_target_4k my_run 5000000",
   },
   {
-    title: "Test",
+    title: "Test on new scenes",
     text: "Each saved copy of the model gets to act on scenes it has never seen, and the successes are counted.",
     command: "sim/pickup/scripts/eval_checkpoints.sh experiments/pickup/my_run pick_target",
   },
   {
-    title: "Push it",
-    text: "Then test what a success rate cannot tell you: move the object while the arm reaches, or freeze the camera on its first picture.",
+    title: "Move the object or freeze the camera",
+    text: "The first test shifts the object mid-reach. The second holds the camera on its first picture. Compare the two with your previous result.",
     command: [
       "sim/pickup/scripts/eval.sh experiments/pickup/my_run pick_target 100 --disturb reach",
       "sim/pickup/scripts/eval.sh experiments/pickup/my_run pick_target 100 --stale_images",
@@ -84,11 +85,16 @@ export function RecipeResult() {
   );
 }
 
-/** One step's command, folded like every other piece of code on the site. */
+/** Keep each command separately copyable, including the two final tests. */
 export function StepCommand({ command }: { command: string }) {
+  const lines = command.split("\n");
   return (
-    <CodeBlock data-label="bash" data-lines={command.split("\n").length} tabIndex={0}>
-      <code>{command}</code>
-    </CodeBlock>
+    <Reveal label={lines.length === 1 ? "Show command" : "Show both tests"} kind="code">
+      {lines.map((line) => (
+        <CodeBlock key={line} open data-label="bash" data-lines={1} tabIndex={0}>
+          <code>{line}</code>
+        </CodeBlock>
+      ))}
+    </Reveal>
   );
 }

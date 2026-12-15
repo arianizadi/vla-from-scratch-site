@@ -1,18 +1,15 @@
-/* ==========================================================================
-   Explanation animations (src/animations). Imported into the components
-   layer by src/app/globals.css. Colours come from tokens only.
-   ========================================================================== */
-
-/* --------------------------------------------------------------------------
-   The frame
-   -------------------------------------------------------------------------- */
-
+/* Shared lesson diagrams. Keep the drawing separate from the player's
+   controls so a caption changing length cannot move a tap target. */
 .anim {
+  --diagram-ground: color-mix(in srgb, var(--accent) 4%, var(--surface));
+  --diagram-padding: clamp(12px, 3cqw, 20px);
+  --a-text: 1;
   position: relative;
+  min-width: 0;
   margin: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-stage);
-  background-color: var(--surface);
+  background-color: var(--diagram-ground);
   color: var(--text);
   font-family: var(--font-sans);
 }
@@ -22,62 +19,95 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 52px;
-  padding: 10px 12px 0 20px;
+  min-height: 56px;
+  padding: 6px 8px 4px var(--diagram-padding);
 }
 .anim-title {
   min-width: 0;
-  color: var(--text-muted);
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.25rem;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.25;
+  text-wrap: pretty;
 }
-.anim-buttons {
-  display: inline-flex;
-  flex: none;
-  gap: 6px;
-}
+.anim-zoom,
 .anim-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background-color: var(--surface);
-  color: var(--text-muted);
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
   cursor: pointer;
   transition:
     color var(--duration-micro) var(--ease-standard),
-    border-color var(--duration-micro) var(--ease-standard),
+    background-color var(--duration-micro) var(--ease-standard),
     transform var(--duration-interface) var(--ease-standard);
 }
-.anim-button:hover {
-  border-color: var(--border-strong);
-  color: var(--text);
+.anim-zoom {
+  gap: 5px;
+  padding-inline: 10px;
+  border-radius: var(--radius-ctl);
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 600;
 }
-.anim-button:active {
-  transform: scale(0.92);
+.anim-button {
+  border-radius: 50%;
 }
-@media (pointer: coarse) {
-  .anim-button {
-    width: 44px;
-    height: 44px;
+.anim-button:disabled {
+  color: var(--border-strong);
+  cursor: default;
+}
+.anim-play {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+@media (hover: hover) {
+  .anim-zoom:hover,
+  .anim-button:not(.anim-play):enabled:hover {
+    background: var(--accent-soft);
+    color: var(--accent-hover);
   }
+  .anim-play:hover {
+    background: var(--accent-hover);
+  }
+}
+.anim-zoom:active,
+.anim-button:enabled:active {
+  transform: scale(0.95);
 }
 
+.anim-targets {
+  display: flex;
+  margin: 0 var(--diagram-padding) 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+  background: var(--surface);
+}
+.anim-targets button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: calc(var(--radius-ctl) - 1px);
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.anim-targets button:hover {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+.anim-targets button[aria-pressed="true"] {
+  color: var(--on-accent);
+  background: var(--accent);
+  font-weight: 700;
+}
 .anim-stage {
   overflow: hidden;
-  padding: 4px;
-  background-image: radial-gradient(circle, var(--grid) 1.1px, transparent 1.4px);
-  background-size: 16px 16px;
-  background-position: center;
-}
-@media (min-width: 640px) {
-  .anim-stage {
-    padding: 8px 20px;
-  }
+  padding: 4px 6px 12px;
 }
 .anim-svg {
   display: block;
@@ -89,62 +119,87 @@
 .anim[data-fading] .anim-svg {
   opacity: 0;
 }
+.anim-pan {
+  margin: 0;
+  padding: 0 var(--diagram-padding) 4px;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+.anim[data-zoomed] .anim-stage {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-color: var(--accent) var(--surface-2);
+  outline-offset: -3px;
+}
+.anim[data-zoomed] .anim-svg {
+  width: max(580px, 135%);
+}
 
 .anim-foot {
   display: grid;
   gap: 10px;
-  padding: 6px 20px 18px;
+  padding: 12px var(--diagram-padding) 16px;
+  border-top: 1px solid var(--border);
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+  background: var(--surface);
+}
+.anim-controls {
+  display: flex;
+  align-items: center;
+  margin-right: -8px;
 }
 .anim-pips {
   display: flex;
-  gap: 6px;
+  flex: 1;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .anim-pips > li {
-  flex: 1 1 0;
-  max-width: 64px;
+  flex: 1;
 }
 .anim-pip {
   display: flex;
   align-items: center;
   width: 100%;
-  height: 24px;
-  padding: 0;
+  height: 44px;
+  padding-inline: 2px;
   border: 0;
   background: none;
   cursor: pointer;
 }
-.anim-pip::before {
-  content: none;
-}
-.anim-pip > .anim-pip-fill {
+.anim-pip-fill {
   position: relative;
   display: block;
   width: 100%;
-  height: 4px;
+  height: 5px;
   overflow: hidden;
-  border-radius: 2px;
-  background-color: var(--surface-2);
+  border-radius: 3px;
+  background-color: var(--border-strong);
 }
-.anim-pip > .anim-pip-fill::after {
+.anim-pip-fill::after {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background-color: var(--text);
+  background-color: var(--accent);
   transform: scaleX(0);
-  transform-origin: 0 50%;
+  transform-origin: left;
   content: "";
 }
-.anim-pip:hover > .anim-pip-fill {
-  background-color: var(--border);
+.anim-pip:hover .anim-pip-fill {
+  background-color: var(--text);
 }
-.anim-pip > .anim-pip-fill[data-done]::after,
-.anim-pip[aria-current="step"] > .anim-pip-fill::after {
+.anim-pip[aria-current="step"] .anim-pip-fill {
+  height: 9px;
+  border-radius: 5px;
+  background-color: color-mix(in srgb, var(--accent) 28%, var(--surface));
+}
+.anim-pip-fill[data-done]::after,
+.anim-pip[aria-current="step"] .anim-pip-fill::after {
   transform: scaleX(1);
 }
-.anim[data-playing="true"] .anim-pip[aria-current="step"] > .anim-pip-fill[data-run]::after {
+.anim[data-playing="true"] .anim-pip-fill[data-run]::after {
   animation: anim-pip linear both;
   animation-duration: inherit;
 }
@@ -156,37 +211,57 @@
     transform: scaleX(1);
   }
 }
-@media (pointer: coarse) {
-  .anim-pip {
-    height: 44px;
-  }
-}
 
 .anim-caption {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  min-height: 2.5rem;
+  gap: 12px;
   margin: 0;
-  color: var(--text);
-  font-size: 0.9375rem;
-  line-height: 1.375rem;
+  font-size: 1rem;
+  line-height: 1.4;
 }
 .anim-count {
   flex: none;
-  min-width: 1.5em;
-  color: var(--text-faint);
-  font-family: var(--font-display);
+  min-width: 4ch;
+  color: var(--accent);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+.anim-lines {
+  display: grid;
+}
 .anim-caption-text {
-  animation: anim-caption 320ms var(--ease-standard) both;
+  grid-area: 1 / 1;
+  text-wrap: pretty;
+}
+.anim-caption-text[aria-hidden="true"] {
+  visibility: hidden;
+}
+.anim-caption-text[aria-hidden="false"] {
+  animation: anim-caption 240ms var(--ease-standard) both;
 }
 @keyframes anim-caption {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(3px);
+  }
+}
+:root:not([data-js]) .anim-inputs,
+:root:not([data-js]) .anim-targets,
+:root:not([data-js]) .anim-controls,
+:root:not([data-js]) .anim-zoom,
+:root:not([data-js]) .anim-count {
+  display: none;
+}
+@media print {
+  .anim-inputs,
+  .anim-controls,
+  .anim-zoom,
+  .anim-pan {
+    display: none;
+  }
+  .anim[data-zoomed] .anim-svg {
+    width: 100%;
   }
 }
 
@@ -309,6 +384,11 @@
 .a-label {
   fill: var(--tone, var(--text-muted));
   font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.t-faint .a-label,
+.a-label.t-faint {
+  fill: var(--text-muted);
 }
 .a-label-strong {
   fill: var(--text);
@@ -319,11 +399,14 @@
 
 /* Chips */
 .chip-body {
-  stroke-width: 1.5;
+  stroke-width: 1.4;
+}
+.chip-text {
+  font-weight: 600;
 }
 .chip-soft .chip-body {
   fill: var(--tone-soft);
-  stroke: var(--tone);
+  stroke: color-mix(in srgb, var(--tone) 65%, var(--surface));
 }
 .chip-soft .chip-text {
   fill: var(--tone-ink, var(--text));
@@ -333,7 +416,7 @@
   stroke: var(--tone);
 }
 .chip-solid .chip-text {
-  fill: var(--surface);
+  fill: var(--tone-ink, var(--surface));
 }
 .chip-outline .chip-body {
   fill: var(--surface);
@@ -344,7 +427,7 @@
 }
 .chip-ring {
   fill: none;
-  stroke: var(--mark);
+  stroke: color-mix(in srgb, var(--mark) 90%, var(--text));
   stroke-width: 3;
 }
 .chip-sub {
@@ -374,7 +457,8 @@
 }
 .box-sub {
   fill: var(--text-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-weight: 500;
 }
 
 .cell-outline {
@@ -393,14 +477,69 @@
   transform-origin: 0 50%;
 }
 
-/* The robot */
-.arm .arm-link {
-  stroke: var(--tone);
-  opacity: 0.92;
+/* The same materials as the arm on the course cover. Only the joint
+   covers change colour to mark a success, a failed action or a ghost pose. */
+.anim {
+  --arm-shell: #f9fcff;
+  --arm-bevel: #b1c4de;
+  --arm-edge: #7187a9;
+  --arm-metal: #364a68;
+  --arm-pad: #121f36;
+}
+.arm,
+.gripper {
+  --arm-cap: var(--tone);
+}
+.arm.t-ink,
+.gripper.t-ink {
+  --arm-cap: #346afd;
+}
+
+/* Object colour is part of the instruction. Preserve each hue in
+   camera images and in the gripper. Ghosts mark previous positions. */
+.thing-cube {
+  --piece: #ed4931;
+}
+.thing-nut {
+  --piece: #3368f5;
+}
+.thing-can {
+  --piece: #0eac7c;
+}
+.thing-tee {
+  --piece: #f7bf2a;
+}
+.thing.t-muted {
+  --piece-tint: color-mix(in srgb, var(--piece) 74%, var(--surface));
+}
+.thing.t-faint {
+  --piece-tint: var(--border-strong);
 }
 .thing-ring {
   fill: var(--mark);
-  opacity: 0.85;
+  stroke: color-mix(in srgb, var(--mark) 72%, var(--arm-pad));
+}
+.piece {
+  --paint: var(--piece-tint, var(--piece));
+  --rim: color-mix(in srgb, var(--paint) 70%, var(--arm-pad));
+  fill: var(--paint);
+  stroke: var(--rim);
+  transition: fill var(--duration-move) var(--ease-standard);
+}
+.piece-lit {
+  fill: color-mix(in srgb, var(--paint) 62%, var(--arm-shell));
+}
+.piece-shade {
+  fill: var(--rim);
+}
+.piece-hole {
+  fill: color-mix(in srgb, var(--paint) 30%, var(--arm-pad));
+}
+.piece-glint {
+  fill: none;
+  stroke: var(--arm-shell);
+  stroke-opacity: 0.55;
+  stroke-linecap: round;
 }
 
 /* --------------------------------------------------------------------------
@@ -435,6 +574,8 @@
 }
 .anim-bare .anim-foot {
   padding: 8px 0 0;
+  border: none;
+  background: none;
 }
 
 /* --------------------------------------------------------------------------
@@ -446,23 +587,23 @@
    sized for a 480-wide stage leaves room for the extra 12%.
    -------------------------------------------------------------------------- */
 
-.anim {
-  --a-text: 1;
-}
 @media (max-width: 639px) {
   .anim:not(.anim-bare) {
     --a-text: 1.12;
-    margin-inline: -16px;
+    margin-inline: calc(-1 * var(--diagram-bleed, 16px));
     border-inline-width: 0;
     border-radius: 0;
   }
   .anim:not(.anim-bare) .anim-stage {
-    padding: 0;
+    padding: 4px 0 12px;
   }
   /* Inside a padded card (the maths), the frame bleeds to the card's edge only. */
   .math-card .anim:not(.anim-bare) {
     margin-inline: -18px;
   }
+}
+.anim[data-zoomed] {
+  --a-text: 1;
 }
 .anim-svg text {
   transform-box: fill-box;

@@ -69,12 +69,12 @@ export function LongChapter({ chapter, lessonHref, summary, technical = false, t
               </Link>
               <span>
                 {extra?.id === "run"
-                  ? "A hands-on guide for running the code yourself. Optional: the course teaches the ideas without it."
+                  ? "An optional guide to running the code on your own machine."
                   : extra?.id === "reference"
                     ? "Reference material, to look things up while you learn."
                     : hasLesson
-                      ? "The reference version, with code and exact numbers. The lesson is the place to learn the idea."
-                      : "The reference version, with code and exact numbers. Its lesson is being written."}
+                      ? "Technical details, including code and measurements."
+                      : "Technical details and measurements. The illustrated lesson is being written."}
               </span>
             </p>
             <ChapterHeader chapter={chapter} title={courseTitle(chapter, titles)} editUrl={editUrl} />

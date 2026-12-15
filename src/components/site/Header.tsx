@@ -1,39 +1,24 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { site } from "@/lib/site";
-import { NavLink, NavLinkFallback } from "./NavLink";
+import { Mark } from "./Mark";
+import { NavLink } from "./NavLink";
+import { MobileNav } from "./MobileNav";
 import { ThemeToggle } from "./ThemeToggle";
 
 /** Course first; the experiments and running the code are optional extras. */
-const LINKS: { href: string; label: string; short?: string; also?: string[] }[] = [
-  { href: "/learn", label: "Course", also: ["/figures"] },
+const LINKS: { href: string; label: string; also?: string[] }[] = [
+  { href: "/learn", label: "Course" },
+  { href: "/figures", label: "Figures" },
   { href: "/lab", label: "Experiments", also: ["/notes"] },
-  { href: "/run-it-yourself", label: "Run it yourself", short: "Run it" },
+  { href: "/run-it-yourself", label: "Run it yourself" },
 ];
-
-/** The mark: a gripper about to close on a token. */
-function Mark() {
-  return (
-    <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" focusable="false" className="site-mark">
-      <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="8" className="site-mark-bg" />
-      <path d="M14 5v4M8 9h12M9 9v8M19 9v8" fill="none" className="site-mark-ink" strokeWidth="2.2" strokeLinecap="round" />
-      <rect x="11" y="16" width="6" height="6" rx="1.6" className="site-mark-token" />
-    </svg>
-  );
-}
 
 function Wordmark() {
   return (
-    <Link
-      href="/"
-      aria-label={`${site.name}, home`}
-      className="site-wordmark touch-target inline-flex shrink-0 items-center gap-2.5 rounded-control whitespace-nowrap no-underline"
-    >
+    <Link href="/" aria-label={`${site.name}, home`} className="site-wordmark">
       <Mark />
-      {/* On a phone the mark stands alone, so the links and the theme button fit one line. */}
-      <span className="hidden min-[760px]:inline" aria-hidden="true">
-        {site.name}
-      </span>
+      {site.name}
     </Link>
   );
 }
@@ -49,35 +34,32 @@ function GitHubMark() {
   );
 }
 
+function SiteLinks() {
+  return LINKS.map((link) => (
+    <Suspense key={link.href} fallback={<Link className="site-nav-link" prefetch={false} href={link.href}>{link.label}</Link>}>
+      <NavLink {...link} />
+    </Suspense>
+  ));
+}
+
 export function Header() {
   return (
     <header className="site-header sticky top-0 z-40">
       <div className="page-frame flex h-full items-center justify-between gap-3">
         <Wordmark />
-        <nav aria-label="Site">
-          <ul className="flex items-center gap-0.5 sm:gap-1">
-            {LINKS.map((link) => (
-              <li key={link.href}>
-                <Suspense fallback={<NavLinkFallback href={link.href} label={link.label} short={link.short} />}>
-                  <NavLink href={link.href} label={link.label} short={link.short} also={link.also} />
-                </Suspense>
-              </li>
-            ))}
-            <li className="flex">
-              <a
-                href={site.tutorialRepo}
-                aria-label="GitHub"
-                title="GitHub"
-                className="hidden size-11 min-[400px]:inline-flex items-center justify-center rounded-full text-ink-muted transition-colors duration-100 ease-standard hover:text-ink sm:size-9 pointer-coarse:size-11"
-              >
-                <GitHubMark />
-              </a>
-            </li>
-            <li className="ml-0.5 flex">
-              <ThemeToggle />
-            </li>
-          </ul>
-        </nav>
+        <div className="site-nav">
+          <nav aria-label="Site" className="desktop-nav">
+            <SiteLinks />
+          </nav>
+          <a href={site.tutorialRepo} aria-label="Tutorial on GitHub" title="Tutorial on GitHub" className="site-github">
+            <GitHubMark />
+          </a>
+          <ThemeToggle />
+          <MobileNav>
+            <SiteLinks />
+            <a className="site-nav-link" href={site.tutorialRepo}><GitHubMark /> GitHub</a>
+          </MobileNav>
+        </div>
       </div>
     </header>
   );

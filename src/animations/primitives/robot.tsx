@@ -22,15 +22,21 @@ export interface GripperProps extends Animated {
 export function Gripper({ x = 0, y = 0, open = 1, angle = 0, tone = "ink", size = 1, opacity, delay }: GripperProps) {
   const spread = 5 + Math.min(1, Math.max(0, open)) * 13;
   return (
-    <g className={`a-t ${toneClass(tone)}`} style={at(x, y, { opacity, delay, rotate: angle, scale: size })}>
-      <rect className="a-fill" x={-5} y={0} width={10} height={10} rx={2} />
-      <rect className="a-fill" x={-24} y={10} width={48} height={7} rx={3} />
-      <g className="a-t" style={{ transform: `translate(${round(-spread)}px, 0px)`, transitionDelay: delay ? `${delay}ms` : undefined }}>
-        <rect className="a-fill" x={-6} y={16} width={6} height={26} rx={2} />
-      </g>
-      <g className="a-t" style={{ transform: `translate(${round(spread)}px, 0px)`, transitionDelay: delay ? `${delay}ms` : undefined }}>
-        <rect className="a-fill" x={0} y={16} width={6} height={26} rx={2} />
-      </g>
+    <g className={`a-t gripper ${toneClass(tone)}`} style={at(x, y, { opacity, delay, rotate: angle, scale: size })}>
+      <rect x={-8} y={0} width={16} height={11} rx={3} fill="var(--arm-shell)" stroke="var(--arm-edge)" strokeWidth={1.5} />
+      <path d="M-8 6h16v3H-8z" fill="var(--arm-cap)" />
+      {[-1, 1].map((side) => (
+        <g key={side} transform={`scale(${side} 1)`}>
+          <g className="a-t" style={at(spread, 0, { delay })}>
+            <path d="M0 16H7V37L5 42H0Z" fill="var(--arm-metal)" />
+            <path d="M1 21H5V36H1Z" fill="var(--arm-bevel)" />
+            <rect x={-0.8} y={29} width={3} height={13} rx={1} fill="var(--arm-pad)" />
+          </g>
+        </g>
+      ))}
+      <rect x={-25} y={10} width={50} height={10} rx={3} fill="var(--arm-metal)" stroke="var(--arm-edge)" strokeWidth={1} />
+      <path d="M-22 12H22" stroke="var(--arm-bevel)" strokeWidth={1.5} strokeLinecap="round" />
+      <circle cy={16} r={1.4} fill="var(--arm-shell)" />
     </g>
   );
 }
@@ -50,6 +56,32 @@ export interface ArmProps extends Animated {
   tone?: Tone;
 }
 
+/** The porcelain casing surrounds a dark channel. Local y runs along the link. */
+function LinkShell({ length, width }: { length: number; width: number }) {
+  const start = 5 - length;
+  const height = length - 10;
+  return (
+    <g>
+      <rect x={-width / 2} y={start} width={width} height={height} rx={width / 3} fill="var(--arm-bevel)" stroke="var(--arm-edge)" strokeWidth={1.5} />
+      <rect x={-width / 2 + 1} y={start} width={width * 0.76} height={height} rx={width / 3} fill="var(--arm-shell)" />
+      <rect x={-width * 0.1} y={start + 9} width={width * 0.34} height={Math.max(0, height - 18)} rx={2} fill="var(--arm-pad)" />
+    </g>
+  );
+}
+
+/** Echo the blue bearing covers of the introductory arm at diagram scale. */
+function Joint({ radius }: { radius: number }) {
+  return (
+    <g transform={`scale(${radius / 12})`}>
+      <circle r={12} fill="var(--arm-shell)" stroke="var(--arm-edge)" strokeWidth={1.5} />
+      <circle r={9.5} fill="var(--arm-metal)" />
+      <circle r={6.3} fill="var(--arm-cap)" />
+      <circle r={3.3} fill="none" stroke="var(--arm-pad)" strokeOpacity={0.55} />
+      <path d="M0 -8.1v0.2M0 7.9v0.2M-8 0h0.2M7.8 0H8" stroke="var(--arm-bevel)" strokeWidth={1.4} strokeLinecap="round" />
+    </g>
+  );
+}
+
 /**
  * A two-link arm with a wrist and a gripper. Give it a pose with `reach()` and
  * change the pose between steps: the joints rotate there together.
@@ -57,20 +89,24 @@ export interface ArmProps extends Animated {
 export function Arm({ base, angles, lengths = [110, 100], open = 1, tone = "ink", opacity, delay }: ArmProps) {
   const [l1, l2] = lengths;
   const [a1, a2, a3] = angles;
-  const lag = (extra: number) => ({ transitionDelay: `${(delay ?? 0) + extra}ms` });
+  // Interpolate the three angles together. Offsetting the wrist would tip a grasped object.
+  const timing = delay ? `${delay}ms` : undefined;
   return (
     <g className={`${toneClass(tone)} arm`} style={at(base[0], base[1], { opacity })}>
-      <path d="M-30 0h60l-8 -16h-44z" className="a-fill-soft a-stroke" strokeWidth={2} strokeLinejoin="round" />
-      <g className="a-t" style={{ transform: `translate(0px, -16px) rotate(${round(a1)}deg)`, ...lag(0) }}>
-        <line x1={0} y1={0} x2={0} y2={-l1} className="a-stroke arm-link" strokeWidth={12} strokeLinecap="round" />
-        <circle r={9} className="a-fill-surface a-stroke" strokeWidth={2.5} />
-        <g className="a-t" style={{ transform: `translate(0px, ${-l1}px) rotate(${round(a2)}deg)`, ...lag(30) }}>
-          <line x1={0} y1={0} x2={0} y2={-l2} className="a-stroke arm-link" strokeWidth={10} strokeLinecap="round" />
-          <circle r={8} className="a-fill-surface a-stroke" strokeWidth={2.5} />
-          <g className="a-t" style={{ transform: `translate(0px, ${-l2}px) rotate(${round(a3)}deg)`, ...lag(60) }}>
-            <g style={{ transform: "rotate(180deg)" }}>
-              <Gripper open={open} tone={tone} delay={(delay ?? 0) + 60} />
+      <rect x={-30} y={-6} width={60} height={6} rx={3} fill="var(--arm-metal)" />
+      <path d="M-27 -5H27L20 -16H-20Z" fill="var(--arm-shell)" stroke="var(--arm-edge)" strokeWidth={1.5} strokeLinejoin="round" />
+      <path d="M-24 -10H24" stroke="var(--arm-cap)" strokeWidth={3} />
+      <g className="a-t" style={{ transform: `translate(0px, -16px) rotate(${round(a1)}deg)`, transitionDelay: timing }}>
+        <LinkShell length={l1} width={20} />
+        <Joint radius={14} />
+        <g className="a-t" style={{ transform: `translate(0px, ${-l1}px) rotate(${round(a2)}deg)`, transitionDelay: timing }}>
+          <LinkShell length={l2} width={17} />
+          <Joint radius={12.5} />
+          <g className="a-t" style={{ transform: `translate(0px, ${-l2}px) rotate(${round(a3)}deg)`, transitionDelay: timing }}>
+            <g transform="rotate(180)">
+              <Gripper open={open} tone={tone} delay={delay} />
             </g>
+            <Joint radius={9} />
           </g>
         </g>
       </g>
@@ -117,31 +153,50 @@ export interface ThingProps extends Animated {
   active?: boolean;
 }
 
-/**
- * One of the task's objects, standing on the table at (x, y): the red cube,
- * the green can, the blue hex nut, the yellow T block. Colour by role (the
- * named object in `action`, others `muted`), and always label which is which.
- */
+/** Three faces identify each object even in a small camera crop. Each
+ * silhouette is centred on the origin and stands on y=0 in a 30-unit space. */
+const pieces = {
+  cube: (
+    <>
+      <path d="M-15 -25L-8 -30H15L8 -25Z" className="piece-lit" />
+      <path d="M8 -25L15 -30V-5L8 0Z" className="piece-shade" />
+      <path d="M-15 -25H8V0H-15Z" />
+    </>
+  ),
+  can: (
+    <>
+      <path d="M-12 -30H12V-4Q12 0 0 0T-12 -4Z" />
+      <path d="M5 -30H12V-4Q12 -1 5 -.4Z" className="piece-shade" />
+      <path d="M-8 -26V-5" className="piece-glint" strokeWidth={2.5} />
+      <ellipse cy={-30} rx={12} ry={4} className="piece-lit" />
+      <ellipse cy={-30} rx={9} ry={2.4} fill="var(--arm-bevel)" stroke="none" />
+      <rect x={-3} y={-31} width={6} height={2} rx={1} fill="var(--arm-metal)" stroke="none" />
+    </>
+  ),
+  nut: (
+    <>
+      <path d="M-15 -18L-7 -28H7L15 -18V-10L7 0H-7L-15 -10Z" className="piece-shade" />
+      <path d="M-15 -18L-7 -28H7L15 -18L7 -8H-7Z" />
+      <path d="M-7 -8H7V0H-7Z" />
+      <ellipse cy={-18} rx={7} ry={5} className="piece-hole" />
+      <path d="M-6 -16Q0 -23 6 -16" className="piece-glint" />
+    </>
+  ),
+  tee: (
+    <>
+      <path d="M-18 -25L-12 -30H18L12 -25Z" className="piece-lit" />
+      <path d="M12 -25L18 -30V-20L12 -15ZM2 -15H8V-5L2 0Z" className="piece-shade" />
+      <path d="M-18 -25H12V-15H2V0H-8V-15H-18Z" />
+    </>
+  ),
+};
+
 export function Thing({ kind, x, y, tone = "muted", size = 30, active = false, opacity, delay }: ThingProps) {
-  const s = size;
-  const shape =
-    kind === "cube" ? (
-      <rect x={-s / 2} y={-s} width={s} height={s} rx={4} />
-    ) : kind === "can" ? (
-      <rect x={-s * 0.4} y={-s * 1.15} width={s * 0.8} height={s * 1.15} rx={s * 0.3} />
-    ) : kind === "nut" ? (
-      <path
-        d={`M${-s / 2} ${-s / 2}L${-s / 4} ${-s}H${s / 4}L${s / 2} ${-s / 2}L${s / 4} 0H${-s / 4}Z`}
-        strokeLinejoin="round"
-      />
-    ) : (
-      <path d={`M${-s * 0.6} ${-s}H${s * 0.6}V${-s * 0.66}H${s * 0.18}V0H${-s * 0.18}V${-s * 0.66}H${-s * 0.6}Z`} strokeLinejoin="round" />
-    );
   return (
-    <g className={`a-t ${toneClass(tone)} thing ${active ? "thing-active" : ""}`} style={at(x, y, { opacity, delay })}>
-      {active ? <ellipse className="thing-ring" cx={0} cy={2} rx={s * 0.85} ry={6} /> : null}
-      <g className="a-fill-soft a-stroke" strokeWidth={2}>
-        {shape}
+    <g className={`a-t ${toneClass(tone)} thing thing-${kind}`} style={at(x, y, { opacity, delay, scale: size / 30 })}>
+      {active ? <ellipse className="thing-ring" cy={1} rx={23} ry={5} /> : null}
+      <g className="piece" strokeWidth={1.2} strokeLinejoin="round">
+        {pieces[kind]}
       </g>
     </g>
   );

@@ -2,8 +2,6 @@
 
 import { useEffect, useRef } from "react";
 
-const HEADER_HEIGHT = 56;
-
 /**
  * A 2px line under the header that fills as the element with `targetId`
  * scrolls past. Decorative: the sidebar's current section is the accessible
@@ -21,8 +19,10 @@ export function ReadingProgress({ targetId }: { targetId: string }) {
     const update = () => {
       frame = 0;
       const rect = target.getBoundingClientRect();
-      const distance = rect.height - window.innerHeight + HEADER_HEIGHT;
-      const travelled = HEADER_HEIGHT - rect.top;
+      // The fixed progress line follows both the header height and the device safe area.
+      const offset = element.getBoundingClientRect().top + 1;
+      const distance = rect.height - window.innerHeight + offset;
+      const travelled = offset - rect.top;
       const progress = distance > 0 ? Math.min(1, Math.max(0, travelled / distance)) : 1;
       element.style.transform = `scaleX(${progress})`;
     };

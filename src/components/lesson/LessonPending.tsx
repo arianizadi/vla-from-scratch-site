@@ -3,7 +3,7 @@ import { ChapterPager } from "@/components/chapter/ChapterPager";
 import { ChapterSidebar, type SidebarPart } from "@/components/chapter/ChapterSidebar";
 import type { ChapterMeta } from "@/lib/content";
 import type { CourseLesson, NeighbourRef } from "@/lib/course";
-import { LessonKicker } from "./LessonView";
+import { LessonLocation } from "./LessonView";
 
 interface LessonPendingProps {
   chapter: ChapterMeta;
@@ -39,7 +39,7 @@ export function LessonPending({ chapter, place, total, parts, previous, next }: 
       <main id="main" tabIndex={-1} className="min-w-0 pb-8 outline-none">
         <article className="lesson">
           <header className="lesson-hero">
-            <LessonKicker place={place} total={total} />
+            <LessonLocation place={place} total={total} />
             <h1 className="lesson-title">{place.title}</h1>
             {place.blurb ? <p className="lesson-idea">{place.blurb}</p> : null}
           </header>

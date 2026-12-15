@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ContinueLesson } from "@/components/curriculum/ContinueLesson";
 import { CourseExtras, CourseOutline } from "@/components/curriculum/CourseOutline";
+import { Glyph } from "@/components/ui/Glyph";
+import { SectionJump } from "@/figures/kit/SectionJump";
 import { getCourse } from "@/lib/course";
 import { lessonIdeas, lessonTitles } from "@/lessons";
 
@@ -12,52 +15,38 @@ export const metadata: Metadata = {
 };
 
 export default async function LearnPage() {
-  const course = getCourse(await lessonTitles());
-  const ideas = await lessonIdeas();
+  const [titles, ideas] = await Promise.all([lessonTitles(), lessonIdeas()]);
+  const course = getCourse(titles);
   const first = course.lessons[0];
   const ready = new Map([...ideas].map(([slug, summary]) => [slug, { minutes: summary.minutes }]));
+  const links = [
+    ...course.modules.map(({ id, title, number }) => ({ id, title, number })),
+    ...(course.extras.some((extra) => extra.chapters.length) ? [{ id: "extras", title: "Beyond the course" }] : []),
+  ];
 
   return (
     <main id="main" tabIndex={-1} className="page-frame pb-8 outline-none">
       <header className="learn-header">
-        <h1 className="learn-title">The course</h1>
-        <p className="learn-lead">
-          {course.lessons.length} short lessons in {course.modules.length} modules, from the big picture to testing a
-          real robot. Each one explains one idea with a small animation. Go in order; no code needed.
-        </p>
+        <div>
+          <h1 className="learn-title">The course</h1>
+          <p className="learn-lead">
+            Follow a robot from its first example to its final test in {course.modules.length} modules and{" "}
+            {course.lessons.length} illustrated lessons. No code needed.
+          </p>
+        </div>
         {first ? (
           <p className="learn-actions">
             <Link href={`/learn/${first.slug}`} className="button button-primary">
-              Start with lesson 1
+              Start lesson 1 <Glyph name="arrow-right" size={17} />
             </Link>
-            <span className="learn-actions-note">{first.title}</span>
+            <ContinueLesson excludeHref={`/learn/${first.slug}`} />
           </p>
         ) : null}
       </header>
 
-      <div className="mt-14 lg:grid lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-x-12 xl:grid-cols-[256px_minmax(0,1fr)] xl:gap-x-16">
-        <nav aria-label="Modules" className="sticky top-24 hidden self-start lg:block">
-          <ol className="learn-parts-nav">
-            {course.modules.map((module) => (
-              <li key={module.id}>
-                <a href={`#${module.id}`}>
-                  <span className="learn-parts-number" aria-hidden="true">
-                    {module.number}
-                  </span>
-                  <span>{module.title}</span>
-                </a>
-              </li>
-            ))}
-            <li>
-              <a href="#extras">
-                <span className="learn-parts-number" aria-hidden="true" />
-                <span>Beyond the course</span>
-              </a>
-            </li>
-          </ol>
-        </nav>
-
-        <div className="max-w-[880px] min-w-0">
+      <div className="learn-body">
+        <SectionJump label="Jump to a module" items={links} />
+        <div className="min-w-0">
           <CourseOutline course={course} ready={ready} />
           <CourseExtras course={course} />
         </div>

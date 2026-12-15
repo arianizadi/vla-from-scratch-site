@@ -265,7 +265,7 @@ export function Arrow({ from, to, bend = 0, tone = "muted", drawn = true, flow =
   const right: Point = [tip[0] - size * Math.cos(angle + 0.45), tip[1] - size * Math.sin(angle + 0.45)];
   const plain = dashed || flow;
   return (
-    <g className={`a-t ${toneClass(tone)}`} style={{ opacity: opacity ?? 1 }}>
+    <g className={`a-t ${toneClass(tone)}`} style={{ opacity: drawn ? opacity ?? 1 : 0 }}>
       <path
         d={d}
         className={`a-stroke ${plain ? "a-t" : "a-draw"} ${flow ? "a-flow" : ""}`}
@@ -321,7 +321,7 @@ export function Path({ d, tone = "ink", drawn = true, width = 2, dashed = false,
       strokeDasharray={dashed ? "0.015 0.02" : 1}
       style={{
         strokeDashoffset: dashed ? undefined : drawn ? 0 : 1,
-        opacity: (opacity ?? 1) * (dashed && !drawn ? 0 : 1),
+        opacity: drawn ? opacity ?? 1 : 0,
         transitionDelay: delay ? `${delay}ms` : undefined,
       }}
     />

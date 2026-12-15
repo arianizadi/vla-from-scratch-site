@@ -4,7 +4,7 @@ import { BackbonesSection, DemonstrationsSection, OutsideSection, PositionFixSec
 import { DependsOnSection, HeadlineSection, HistorySection, TaskSection, type ChapterFor } from "@/components/lab/BeforeFix";
 import { FlowerSection, flowerRunsInProgress } from "@/components/lab/Flower";
 import { LabGlance } from "@/components/lab/LabGlance";
-import { LabContents, LabSidebar } from "@/components/lab/LabNav";
+import { LabSidebar } from "@/components/lab/LabNav";
 import { RecordsSection, SamplerSection, ToleranceSection } from "@/components/lab/Reference";
 import { SECTIONS, SECTION_LIST } from "@/components/lab/sections";
 import { laterMachinesSentence } from "@/components/lab/shared";
@@ -44,35 +44,32 @@ export default function LabPage() {
 
   return (
     <main id="main" tabIndex={-1} className="page-frame pb-16 outline-none">
-      <div className={`${styles.layout} pt-2`}>
+      <div className={styles.layout}>
         <LabSidebar sections={SECTION_LIST} />
 
         <div className="min-w-0">
           <header className="page-header max-w-[760px]">
             <h1 className="page-title">Experiments</h1>
             <p className="page-lead">
-              The experiments behind the lessons: what we tried while teaching a robot arm to pick up what it is asked
-              for, what happened, and why it matters. Optional reading; the lessons stand on their own.
+              We gave a simulated arm an instruction, then checked what it actually did.
+              Start with a grasp or <a href="#pruning-results" className="text-link">watch it prune a plant</a>.
             </p>
-            <p className="mt-4 text-15 text-ink-muted">
-              Each finding is in plain words first. Open &ldquo;Show the numbers&rdquo; under it for the measurements.
-              Also see the{" "}
-              <Link href="/notes" className="text-link">
-                field notes
-              </Link>
-              : what worked and what did not.
+            <p className="page-related">
+              <a className="text-link" href="#methods">How we measured</a>
+              <Link href="/notes" className="text-link">Field notes</Link>
+              <Link href="/learn" className="text-link">Back to the course</Link>
             </p>
           </header>
 
           <LabGlance />
 
-          <LabContents sections={SECTION_LIST} />
-
-          <section aria-labelledby="conventions-title" className="mt-8 max-w-[760px]">
-            <h2 id="conventions-title" className="sr-only">
-              How these were measured
-            </h2>
-            <Reveal label="How these were measured" openLabel="Hide how these were measured" kind="text">
+          <section id="methods" aria-labelledby="conventions-title" className="lab-methods">
+            <h2 id="conventions-title" className="glance-heading">How we measured</h2>
+            <p className="glance-lead">
+              A test uses {evaluationDefaults.episodes} layouts the robot has never seen unless a table says otherwise.
+              Open “Show the numbers” under a finding to inspect the measurements.
+            </p>
+            <Reveal label="Show test conditions and data sources" kind="text">
               <p className="text-14 text-ink-muted">
                 Data exported <time dateTime={exportedAt}>{dataDate(exportedAt)}</time>.{" "}
                 {running > 0

@@ -16,7 +16,7 @@ export type Theme = "light" | "dark";
 export const THEME_KEY = "theme";
 
 /** The browser chrome colour (address bar, iPhone status bar) per theme: the page background. */
-export const THEME_COLORS: Record<Theme, string> = { light: "#f3f4f7", dark: "#10131a" };
+export const THEME_COLORS: Record<Theme, string> = { light: "#f9fbff", dark: "#0b1425" };
 
 /**
  * Runs in <head> before the first paint, so neither a stored choice nor the

@@ -76,10 +76,10 @@ export function HoldJaws() {
             </g>
             <Dot x={STEM_X} y={CUT_Y} r={4} tone="action" opacity={cut ? 1 : 0} />
 
-            <Label x={300} y={CUT_Y + 52} tone="failure" size={14} weight={700} anchor="start" opacity={step === 2 ? 1 : 0}>
+            <Label x={272} y={CUT_Y + 52} tone="failure" size={14} weight={700} anchor="start" opacity={step === 2 ? 1 : 0}>
               reopened too soon: no cut
             </Label>
-            <Label x={300} y={CUT_Y + 52} tone="success" size={14} weight={700} anchor="start" opacity={cut ? 1 : 0}>
+            <Label x={272} y={CUT_Y + 52} tone="success" size={14} weight={700} anchor="start" opacity={cut ? 1 : 0}>
               {"held shut: cut ✓"}
             </Label>
           </>

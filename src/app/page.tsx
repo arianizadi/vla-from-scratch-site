@@ -1,82 +1,66 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Hero } from "@/components/landing/Hero";
+import { ModuleArt } from "@/components/landing/ModuleArt";
+import { Glyph } from "@/components/ui/Glyph";
 import { getCourse } from "@/lib/course";
 import { lessonIdeas, lessonTitles } from "@/lessons";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/" },
-};
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
-  const course = getCourse(await lessonTitles());
-  const ideas = await lessonIdeas();
+  const [titles, ideas] = await Promise.all([lessonTitles(), lessonIdeas()]);
+  const course = getCourse(titles);
   const first = course.lessons[0];
 
   return (
-    <main id="main" tabIndex={-1} className="pb-8 outline-none">
+    <main id="main" tabIndex={-1} className="outline-none">
       <Hero firstHref={first ? `/learn/${first.slug}` : undefined} />
-
-      {course.modules.length > 0 ? (
-        <section aria-labelledby="modules-title" className="page-frame landing-section">
-          <div className="section-intro">
-            <h2 id="modules-title" className="section-title">
-              What you will understand
-            </h2>
-            <p className="section-lead">
-              {course.modules.length} modules, {course.lessons.length} short lessons, in the order the ideas build on
-              each other.
-            </p>
-          </div>
-          <ol className="modules">
-            {course.modules.map((module) => {
-              const ready = module.lessons.filter((lesson) => ideas.has(lesson.slug)).length;
-              return (
-                <li key={module.id}>
-                  <Link href={`/learn#${module.id}`} className="module-card">
-                    <span className="module-number" aria-hidden="true">
-                      {module.number}
-                    </span>
-                    <span className="module-title">
-                      <span className="sr-only">Module {module.number}: </span>
-                      {module.title}
-                    </span>
-                    <span className="module-about">{module.about}</span>
-                    <span className="module-meta">
-                      {module.lessons.length} {module.lessons.length === 1 ? "lesson" : "lessons"}
-                      {ready > 0 ? `, ${ready} ready` : ""}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ol>
-          {first ? (
-            <p className="modules-start">
-              <Link href={`/learn/${first.slug}`} className="button button-primary">
-                Start with lesson 1: {first.title}
+      <div className="page-frame">
+        {course.modules.length > 0 ? (
+          <section aria-labelledby="modules-title" className="landing-section">
+            <div className="course-intro">
+              <h2 id="modules-title">The learning path</h2>
+              <Link href="/learn">
+                {course.modules.length} modules, {course.lessons.length} lessons <Glyph name="arrow-right" size={17} />
               </Link>
-            </p>
-          ) : null}
+            </div>
+            <ol className="modules">
+              {course.modules.map((module) => {
+                const minutes = module.lessons.reduce((sum, lesson) => sum + (ideas.get(lesson.slug)?.minutes ?? 0), 0);
+                return (
+                  <li key={module.id}>
+                    <Link href={`/learn#${module.id}`} className="module-link" data-topic={module.id}>
+                      <div className="module-cover">
+                        <span className="module-index"><span className="sr-only">Module </span>{module.number}</span>
+                        <ModuleArt id={module.id} />
+                      </div>
+                      <div className="module-copy">
+                        <h3>{module.title}<Glyph name="chevron" size={18} /></h3>
+                        <p>{module.about}</p>
+                        <span className="module-time">
+                          {module.lessons.length} {module.lessons.length === 1 ? "lesson" : "lessons"}
+                          {minutes > 0 ? <><Glyph name="clock" size={15} /> {minutes} min</> : null}
+                        </span>
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        ) : null}
+        <section aria-labelledby="experiment-title" className="landing-further">
+          <div>
+            <h2 id="experiment-title">Does it pick the right object?</h2>
+            <p>The arm above is an illustration. Watch trained models try the same task and see where they go wrong.</p>
+          </div>
+          <div className="further-links">
+            <Link className="button button-primary" href="/lab">See experiments <Glyph name="arrow-right" size={16} /></Link>
+            <Link className="text-link" href="/run-it-yourself">Run it yourself</Link>
+          </div>
         </section>
-      ) : null}
-
-      <section aria-label="Going further" className="page-frame landing-section landing-further">
-        <p>
-          <span className="landing-further-title">Curious how it holds up?</span>{" "}
-          <Link href="/lab" className="text-link">
-            See the experiments behind the lessons
-          </Link>
-          .
-        </p>
-        <p>
-          <span className="landing-further-title">Want to try the code?</span>{" "}
-          <Link href="/run-it-yourself" className="text-link">
-            Run it yourself
-          </Link>
-          .
-        </p>
-      </section>
+      </div>
     </main>
   );
 }

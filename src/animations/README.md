@@ -5,7 +5,8 @@ from `@/animations`.
 
 ```
 src/animations/
-  AnimationFrame.tsx   the frame: title, stage, captions, step pips, play/pause, replay
+  AnimationFrame.tsx   title, inputs, zoom, stage, captions and playback
+  usePlaybackTurn.ts   coordinates diagrams that are on screen together
   motion.ts            the motion language (durations, easing, stagger) and helpers
   primitives/          shapes (Chip, Label, Dot, Box, Cells, Arrow, Path, Bracket, Move),
                        robot (Arm, Gripper, Thing, reach), chart (Axes, Line, Bar, Timeline)
@@ -18,17 +19,18 @@ An animation is a list of **steps**. You write one function, `step => SVG`, that
 for a step. When the step changes, every primitive whose position, opacity or colour changed
 glides there with the same transition. You never write a timeline.
 
-The frame does the rest:
+The frame handles playback and access.
 
-- plays when 45% of it is on screen, pauses when it leaves or the tab is hidden, loops with a
-  short fade;
-- the reader can pause, replay, or click a step pip to jump (that also pauses);
-- the server renders the `still` step (default: the last), so the page never shifts and works
-  without JavaScript;
-- with `prefers-reduced-motion` nothing moves: the still step shows, and the pips switch steps
-  instantly;
-- screen readers get the title and the `description`, and a polite announcement when the reader
-  steps by hand.
+- Diagrams take turns. Each starts when 45% of it is visible, pauses off screen and in a hidden
+  tab, then holds the final step. Pressing Play gives that diagram priority.
+- Readers can pause, replay, go forward or back one step, or select a particular step. Manual
+  navigation and zoom pause playback. Fit or Escape restores the original size after zooming.
+- The optional `controls` function receives a `goTo(step)` callback. The first lesson uses it
+  to show how the robot responds to a new instruction.
+- The server renders the `still` step, which defaults to the last step. Readers without JavaScript
+  see that illustration. Readers who prefer reduced motion can step through the sequence instantly.
+- Screen readers get the title, the `description` and a polite announcement for each manual step.
+  Captions share one grid cell sized to the longest sentence so playback never shifts the page.
 
 ## Example
 
@@ -93,12 +95,14 @@ arithmetic and the animation draws it).
 - `mark` (the highlighter) = "this one, now". `active` on a `Chip`, `Box` or `Thing` rings it.
 - `accent` = the one thing to follow when no modality fits (a learned output, a direction).
 - `ink`, `muted`, `faint` for everything structural. `success`/`failure` only with a word.
-- Never hard-code a colour: tones and the classes `a-fill`, `a-stroke`, `a-fill-soft` come from
-  theme tokens, so dark mode works by itself.
+- Use theme tones and the classes `a-fill`, `a-stroke` and `a-fill-soft` so dark mode works
+  by itself. For the robot and its objects, use the shared primitives. Their materials match
+  the cover example, including the red cube, green can and blue nut.
 
 **Motion** (`motion.ts`)
-- One idea per step; 3 to 6 steps. A step holds 2.2 s by default, the last 3.2 s; pass
-  `hold={[...]}` per step for a step that needs longer.
+- Keep to one idea per step, usually 3 to 6 steps. The default minimum hold is 2.2 s, or
+  3.2 s on the last step. Longer captions get additional time. Use `hold={[...]}` to override
+  these timings and `loop` only if repeating a process helps teach it.
 - Things that change together move together; stagger lists with `delay={stagger(i)}` (50 ms
   apart, at most ~8 items). Moves take 600 ms with a soft landing; lines draw in 800 ms.
 - `flow` on an `Arrow` (a travelling dash) means "something flows here"; use it on one arrow at a
@@ -136,11 +140,12 @@ and the `a-t` class if it should transition.
 
 ## Checking an animation
 
-1. `npm run dev`, open the lesson, watch it loop once. Click each pip: every step must read on its
-   own, with nothing overlapping.
+1. Run `npm run dev`, open the lesson and watch it play to the end. Try replaying it, then use
+   the arrows and step controls to make sure every step is legible on its own.
 2. Switch the theme (header button). Both themes must read.
 3. Phone width (375 px): text legible and, with the 12% larger labels, still clear of each other
-   and of the edges in every step.
+   and of the edges in every step. Check that Zoom lets you scroll the diagram sideways, and that
+   Fit and Escape restore the original size.
 4. Reduced motion (browser devtools, Rendering, "prefers-reduced-motion: reduce"): the still step
    must explain the idea by itself.
 5. `npm run lint`, `npx tsc --noEmit`, `npm run build`.

@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimationFrame, Gripper, Label, stagger } from "@/animations";
+import { AnimationFrame, Gripper, GRIPPER_REACH, Label, Thing, stagger } from "@/animations";
 
 const W = 80;
 const H = 76;
@@ -12,8 +12,8 @@ const ROWS = [74, 166];
 const CUBES = [-18, 14, -4, 22, -22, 6, -14, 18, -8, 24];
 const FAILS = new Set([3, 8]);
 const CUBE = 15;
-const GRIP = 0.5;
-const GRIP_TIPS = 21;
+const GRIP = 0.56;
+const GRIP_TIPS = GRIP * GRIPPER_REACH;
 
 function Check({ x, y, ok, opacity, delay }: { x: number; y: number; ok: boolean; opacity: number; delay: number }) {
   return (
@@ -34,13 +34,13 @@ function Check({ x, y, ok, opacity, delay }: { x: number; y: number; ok: boolean
 export function CountSuccesses() {
   return (
     <AnimationFrame
-      title="Grade it on new tables"
+      title="How many times did it succeed?"
       description="Ten table layouts the policy never saw in training, each with the cube in a different place. The policy acts in each one. In this made-up example it lifts the cube in eight and misses in two, so its success rate is 8 out of 10."
       steps={[
-        "Ten table layouts the policy never saw in training.",
+        "In this example the robot faces ten tables it never saw in training.",
         "Let it act in each one, from start to finish.",
         "Some grasps hold, some miss.",
-        "Count them: here 8 of 10 (a made-up example). That is the grade.",
+        "It lifts eight cubes and misses two. That gives a success rate of 80% in this example.",
       ]}
       size={[480, 280]}
     >
@@ -55,26 +55,21 @@ export function CountSuccesses() {
             const lifted = step >= 2 && !fail;
             const cubeX = cx + offset;
             // A miss lands beside the cube, on the side towards the middle of the tile, so it stays inside.
-            const gripX = step >= 1 ? cubeX + (fail ? (offset > 0 ? -15 : 15) : 0) : cx;
-            const gripTips = step === 0 ? cy - 10 : lifted ? table - 22 : table - 2;
+            const gripX = step >= 1 ? cubeX + (fail ? (offset > 0 ? -21 : 21) : 0) : cx;
+            const gripTips = step === 0 ? cy - 10 : lifted ? table - 25 : table - 5;
             const delay = stagger(index, 60);
             return (
               <g key={index}>
-                <rect className="t-faint a-fill-surface a-stroke" x={cx - W / 2} y={cy - H / 2} width={W} height={H} rx={8} strokeWidth={1.5} />
+                <rect className={`a-t a-stroke ${step === 3 ? `${fail ? "t-failure" : "t-success"} a-fill-soft` : "t-faint a-fill-surface"}`} x={cx - W / 2} y={cy - H / 2} width={W} height={H} rx={8} strokeWidth={1.5} />
                 <path className="t-faint a-stroke" d={`M${cx - W / 2 + 6} ${table}H${cx + W / 2 - 6}`} strokeWidth={1.5} />
-                <g
-                  className="a-t t-action"
-                  style={{ transform: `translate(${cubeX}px, ${lifted ? table - 20 : table}px)`, transitionDelay: `${delay + 120}ms` }}
-                >
-                  <rect className="a-fill" x={-CUBE / 2} y={-CUBE} width={CUBE} height={CUBE} rx={2} />
-                </g>
-                <Gripper x={gripX} y={gripTips - GRIP_TIPS} open={step >= 2 && !fail ? 0.3 : step >= 2 ? 0 : 1} size={GRIP} tone="ink" delay={delay} />
-                <Check x={cx + W / 2 - 12} y={cy - H / 2 + 12} ok={!fail} opacity={step >= 3 ? 1 : 0} delay={delay} />
+                <Thing kind="cube" x={cubeX} y={lifted ? table - 20 : table} size={CUBE} tone="action" delay={delay} />
+                <Gripper x={gripX} y={gripTips - GRIP_TIPS} open={step === 0 ? 1 : fail ? 0 : 0.7} size={GRIP} tone="ink" delay={delay} />
+                <Check x={cx + (offset > 0 ? -27 : 27)} y={cy - H / 2 + 12} ok={!fail} opacity={step >= 3 ? 1 : 0} delay={delay} />
               </g>
             );
           })}
           <Label x={240} y={248} tone="ink" size={16} weight={700} opacity={step >= 3 ? 1 : 0} delay={500}>
-            8 of 10 lifted: a success rate of 80%
+            8 lifts in 10 tries = 80% success
           </Label>
         </>
       )}

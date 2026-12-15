@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ChapterSidebar, type SidebarPart } from "@/components/chapter/ChapterSidebar";
 import { ReadingProgress } from "@/components/chapter/ReadingProgress";
-import { FIGURES } from "@/figures/catalog";
+import { Glyph } from "@/components/ui/Glyph";
+import type { FigureId } from "@/figures/catalog";
 import { FigureMount } from "@/figures/FigureMount";
 import type { ChapterMeta } from "@/lib/content";
 import type { CourseLesson, NeighbourRef } from "@/lib/course";
@@ -9,12 +10,92 @@ import type { Lesson, MathEntry } from "@/lessons/define";
 import { AnimationSlot } from "@/lessons/AnimationSlot";
 import { lessonMinutes } from "@/lessons/validate";
 import { Inline } from "./Inline";
-import { MathSection } from "./MathSection";
+import { MATH_TITLE, MathSection } from "./MathSection";
+
+/** Tell readers what to investigate before they open a figure. */
+const exercise: Record<FigureId, [prompt: string, caption: string]> = {
+  pipeline: [
+    "Follow one example from teacher to robot",
+    "The teacher supplies examples. The robot practises on them, then acts in a simulation where we can count its successes.",
+  ],
+  tokenizer: [
+    "Change a word. Which numbers change?",
+    "The model reads an instruction as pieces of text called tokens. Each token has its own number.",
+  ],
+  "padding-shift": [
+    "Find a token before and after padding",
+    "Adding empty places to a batch can change the position of the next token.",
+  ],
+  attention: [
+    "Turn the mask off. Which words can see each other?",
+    "Each row shows how much one token uses each of the others. A causal mask blocks later tokens.",
+  ],
+  rotary: [
+    "Compare two words at different positions",
+    "Rotating the two vectors encodes how far apart the tokens are.",
+  ],
+  "training-step": [
+    "Follow one guess through a training step",
+    "The model makes a guess, measures its error and uses that error to adjust its weights.",
+  ],
+  "loss-vs-success": [
+    "Does a smaller error mean more successful lifts?",
+    "These curves compare training error with the robot’s actual success at the same points in training.",
+  ],
+  patchify: [
+    "How many tiles contain part of the object?",
+    "Each square of the camera image becomes a separate input. A small object may occupy only a few squares.",
+  ],
+  "pooled-vs-tokens": [
+    "Move the cube one tile. Which numbers change?",
+    "A whole tile’s shift changes which tiles contain the cube, but their average stays the same.",
+  ],
+  "sequence-layout": [
+    "Find the camera image in the input sequence",
+    "The reader combines words and image tiles. The part choosing a movement gets a second sequence that includes the robot’s state.",
+  ],
+  "flow-matching": [
+    "Change the step count and follow a noisy guess",
+    "Each step moves a random starting point closer to a possible action.",
+  ],
+  "action-chunks": [
+    "How many moves does the robot use before looking again?",
+    "The robot plans a group of actions, performs only the first part and then makes a fresh plan.",
+  ],
+  copycat: [
+    "Can you guess the next move from the last one?",
+    "The plot measures how closely a previous action predicts the next one.",
+  ],
+  "grasp-map": [
+    "Where does each robot close its fingers?",
+    "The overhead view compares the gripper’s closing position with the position of the object.",
+  ],
+  tolerance: [
+    "How far can the gripper miss and still succeed?",
+    "Each curve shows how often the grasp succeeds at different distances from the target.",
+  ],
+  "arm-replay": [
+    "Replay the reach and spot the moment the fingers close",
+    "The recorded path shows where the gripper moved in relation to the objects on the table.",
+  ],
+  timeline: [
+    "Trace the ideas behind the robot",
+    "The timeline connects work on reading, seeing and moving to the development of robot models.",
+  ],
+  onset: [
+    "When does the robot start looking at the target?",
+    "These runs compare how often the gripper reaches the named object and how often it succeeds as training progresses.",
+  ],
+  disturbance: [
+    "Watch the target move. Where does the hand land?",
+    "The replay compares the object’s old and new positions with the spot where the gripper closed.",
+  ],
+};
 
 interface LessonViewProps {
   chapter: ChapterMeta;
   lesson: Lesson;
-  /** The optional "The math, step by step" entries (src/lessons/<slug>/math.ts). */
+  /** Optional worked examples from src/lessons/<slug>/math.ts. */
   math?: MathEntry[];
   /** Where the lesson sits in the course; undefined outside the main path. */
   place?: CourseLesson;
@@ -64,16 +145,13 @@ function ArrowGlyph() {
  * the last lesson, the way beyond the course.
  */
 export function UpNext({ place, total, previous, next }: { place?: CourseLesson; total: number; previous?: NeighbourRef; next?: NeighbourRef }) {
-  const done = place ? Math.round((place.number / total) * 100) : 0;
   return (
     <nav aria-labelledby="up-next-title" className="up-next">
       {place ? (
         <div className="up-next-progress">
-          <p className="up-next-progress-text">
-            {next ? `Lesson ${place.number} of ${total} done.` : `Lesson ${total} of ${total}: that is the whole course.`}
-          </p>
+          <p className="up-next-progress-text">Lesson {place.number} of {total}</p>
           <span className="up-next-track" aria-hidden="true">
-            <span className="up-next-fill" style={{ width: `${done}%` }} />
+            <span className="up-next-fill" style={{ width: `${(place.number / total) * 100}%` }} />
           </span>
         </div>
       ) : null}
@@ -82,7 +160,6 @@ export function UpNext({ place, total, previous, next }: { place?: CourseLesson;
       </h2>
       {next ? (
         <Link href={`/learn/${next.slug}`} prefetch rel="next" className="up-next-card">
-          <span className="up-next-label">{next.number ? `Up next: lesson ${next.number}` : "Up next"}</span>
           <span className="up-next-title">{next.title}</span>
           {next.blurb ? <span className="up-next-blurb">{next.blurb}</span> : null}
           <span className="up-next-cta">
@@ -92,11 +169,10 @@ export function UpNext({ place, total, previous, next }: { place?: CourseLesson;
         </Link>
       ) : place ? (
         <Link href="/learn#extras" className="up-next-card">
-          <span className="up-next-label">You finished the course</span>
           <span className="up-next-title">Beyond the course</span>
           <span className="up-next-blurb">Stories from the experiments, a glossary, and how to run it all yourself.</span>
           <span className="up-next-cta">
-            See what else there is
+            Explore the resources
             <ArrowGlyph />
           </span>
         </Link>
@@ -113,14 +189,16 @@ export function UpNext({ place, total, previous, next }: { place?: CourseLesson;
 }
 
 /** The lesson's place in the course: module and lesson number, or "beyond the course". */
-export function LessonKicker({ place, total }: { place?: CourseLesson; total: number }) {
+export function LessonLocation({ place, total }: { place?: CourseLesson; total: number }) {
   return (
-    <p className="lesson-kicker">
+    <nav className="lesson-location" aria-label="Lesson location">
       {place ? (
         <>
           <Link href={`/learn#${place.module.id}`} className="lesson-part">
-            Module {place.module.number}: {place.module.title}
+            <span className="sr-only">Module {place.module.number} </span>
+            {place.module.title}
           </Link>
+          <Glyph name="chevron" size={14} />
           <span className="lesson-number">
             Lesson {place.number} of {total}
           </span>
@@ -130,7 +208,7 @@ export function LessonKicker({ place, total }: { place?: CourseLesson; total: nu
           Beyond the course
         </Link>
       )}
-    </p>
+    </nav>
   );
 }
 
@@ -144,9 +222,10 @@ export function LessonView({ chapter, lesson, math, place, total, title, parts, 
   const hasMath = math !== undefined && math.length > 0;
   const sections = [
     ...lesson.beats.map((beat, index) => ({ id: `beat-${index + 1}`, text: beat.title, section: String(index + 1) })),
-    ...(hasMath ? [{ id: "math", text: "The math, step by step", section: "" }] : []),
+    ...(hasMath ? [{ id: "math", text: MATH_TITLE, section: "" }] : []),
     { id: "edge-cases", text: "What could go wrong", section: "" },
     { id: "takeaway", text: "Takeaway", section: "" },
+    ...(lesson.tryIt?.length ? [{ id: "try-it", text: "Try it yourself", section: "" }] : []),
   ];
   const fullHref = `/learn/${chapter.slug}/full`;
 
@@ -154,30 +233,29 @@ export function LessonView({ chapter, lesson, math, place, total, title, parts, 
     <>
       <ReadingProgress targetId="lesson" />
       <div className="page-frame lg:grid lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-x-12 xl:grid-cols-[256px_minmax(0,1fr)] xl:gap-x-16">
-        <ChapterSidebar parts={parts} currentSlug={chapter.slug} currentTitle={title} sections={sections} />
+        <ChapterSidebar parts={parts} currentSlug={chapter.slug} currentTitle={title} sections={sections} rememberLesson={!!place} />
 
         <main id="main" tabIndex={-1} className="min-w-0 pb-8 outline-none">
           <article id="lesson" className="lesson">
             <header className="lesson-hero">
-              <LessonKicker place={place} total={total} />
+              <LessonLocation place={place} total={total} />
               <h1 className="lesson-title">{title}</h1>
               <p className="lesson-idea">
                 <Inline text={lesson.idea} />
               </p>
               <ul className="lesson-facts" aria-label="About this lesson">
-                <li>{lesson.beats.length} short steps</li>
-                <li>
-                  About {minutes} {minutes === 1 ? "minute" : "minutes"}
-                </li>
+                <li><Glyph name="clock" size={15} /> About {minutes} min</li>
+                <li>{lesson.beats.length} {lesson.beats.length === 1 ? "step" : "steps"}</li>
+                {lesson.tryIt?.length ? (
+                  <li><a href="#try-it" className="lesson-fact-link">Try it yourself</a></li>
+                ) : null}
                 {hasMath ? (
                   <li>
-                    <a href="#math" className="lesson-fact-link lesson-fact-quiet">
-                      Maths, step by step
-                    </a>
+                    <a href="#math" className="lesson-fact-link">{MATH_TITLE}</a>
                   </li>
                 ) : null}
                 <li>
-                  <Link href={fullHref} className="lesson-fact-link lesson-fact-quiet">
+                  <Link href={fullHref} className="lesson-fact-link">
                     Technical details
                   </Link>
                 </li>
@@ -211,7 +289,7 @@ export function LessonView({ chapter, lesson, math, place, total, title, parts, 
               })}
             </ol>
 
-            {hasMath ? <MathSection entries={math} /> : null}
+            {hasMath ? <MathSection entries={math} skipHref="#edge-cases" /> : null}
 
             <section id="edge-cases" aria-label="What could go wrong, and tips" className="lesson-lists">
               <div className="lesson-list lesson-list-edges">
@@ -247,28 +325,28 @@ export function LessonView({ chapter, lesson, math, place, total, title, parts, 
                 Takeaway
               </h2>
               <p className="lesson-takeaway-text">
-                <span className="lesson-takeaway-mark">
-                  <Inline text={lesson.takeaway} />
-                </span>
+                <Inline text={lesson.takeaway} />
               </p>
             </section>
 
             {lesson.tryIt && lesson.tryIt.length > 0 ? (
-              <section aria-labelledby="try-title" className="lesson-try">
+              <section id="try-it" aria-labelledby="try-title" className="lesson-try">
                 <h2 id="try-title" className="lesson-section-title">
                   Try it yourself
                 </h2>
-                <p className="lesson-section-lead">Open one, change what goes in and watch what moves.</p>
                 <div className="lesson-try-figures">
                   {lesson.tryIt.map((id) => (
                     <details key={id} className="lesson-try-item">
                       <summary>
-                        <span>{FIGURES[id].title}</span>
+                        <span>{exercise[id][0]}</span>
                         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
                           <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                       </summary>
-                      <FigureMount id={id} />
+                      <FigureMount id={id} caption={exercise[id][1]} />
+                      <Link className="text-link lesson-try-link" href={`/figures#${id}`}>
+                        Open this example in the figure gallery
+                      </Link>
                     </details>
                   ))}
                 </div>
@@ -299,7 +377,7 @@ export function LessonView({ chapter, lesson, math, place, total, title, parts, 
               </ul>
               {related.length > 0 ? (
                 <p className="deeper-related">
-                  <span className="deeper-related-label">Related lessons:</span>
+                  <span className="deeper-related-label">Related lessons</span>
                   {related.map((item) => (
                     <Link key={item.slug} href={`/learn/${item.slug}`} className="text-link">
                       {item.title}

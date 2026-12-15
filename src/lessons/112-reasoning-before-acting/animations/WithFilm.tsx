@@ -1,5 +1,6 @@
 "use client";
 
+import { poster } from "@/lib/poster";
 import type { ReactNode } from "react";
 import { NoteSwap } from "./NoteSwap";
 import { V2Pipeline } from "./V2Pipeline";
@@ -18,7 +19,7 @@ function Film({ name, title, size, children }: { name: string; title: string; si
         preload="none"
         playsInline
         muted
-        poster={`/video/${name}.jpg`}
+        poster={poster(name)}
         width={size[0]}
         height={size[1]}
         aria-label={title}

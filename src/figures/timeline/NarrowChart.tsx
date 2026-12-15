@@ -174,7 +174,6 @@ export function NarrowChart({ details, ...props }: ChartProps & { details: React
                 tabIndex={shown && entry.id === tabId ? 0 : -1}
                 aria-pressed={pressed}
                 aria-controls={pressed ? detailsId : undefined}
-                aria-label={entryLabel(entry)}
                 disabled={!shown}
                 onClick={() => onSelect(entry.id)}
                 onFocus={() => {
@@ -182,8 +181,9 @@ export function NarrowChart({ details, ...props }: ChartProps & { details: React
                 }}
                 onKeyDown={(event) => onKeyDown(event, entry.id)}
               >
-                <span className="tl-entry-name">{entry.name}</span>
+                <span className="tl-entry-name">{entry.name}</span>{" "}
                 <span className="tl-entry-who">{entry.who}</span>
+                <span className="sr-only"> {entryLabel(entry, true)}</span>
               </button>
               {pressed && shown ? (
                 <div className="tl-row-details" data-details="true">
