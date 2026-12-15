@@ -6,42 +6,46 @@ import { TwoKitchens } from "./animations/TwoKitchens";
 
 export default defineLesson({
   slug: "93-train-inference-skew",
-  idea: "A model must be fed the same kind of numbers on the robot as in training; a silent difference breaks it without any error message.",
+  idea: "The same instruction, pictures and arm position should mean the same thing to the model in a recording and on the robot.",
   beats: [
     {
       title: "Two kitchens, one recipe",
-      text: "Bake a recipe written in grams on a scale set to ounces: every step looks right, the cake fails, nothing warns you. A model has two kitchens. The **training path** prepares inputs from stored files; the **serving path** prepares them live on the robot. Any difference between them is **skew**.",
+      text: "Imagine weighing flour in ounces for a recipe written in grams. Our **training path** prepares recorded examples. The **serving path** prepares live inputs when the robot acts. If they turn the same observation into different numbers, the model can fail silently. That mismatch is called **skew**.",
       animation: TwoKitchens,
     },
     {
       title: "Same picture, different numbers",
-      text: "Pixel brightness is stored from 0 to 255. One path divided it by 255; the other did not. Same picture, numbers hundreds of times larger, and no error. That is why the [first caption test](/learn/32-testing-a-vlm) scored no better than guessing; matched, the model got most scenes right.",
+      text: "The camera stores brightness from 0 to 255. Our [caption test](/learn/32-testing-a-vlm) divided by 255 before centring the values. Training skipped that division. The model had learned a different scale. We fixed the training path and trained again.",
       animation: PixelScale,
     },
     {
-      title: "An answer hidden in the input",
-      text: "Picture practice tests with the first answer pencilled in the margin. A policy given its [last action](/learn/52-history-and-shortcuts) met the expert's first move in training, already pointing at the target. On the robot, that slot said “stay still”: skew again. Fixing it lifted success from 1 to 22 in 100.",
+      title: "Who chose the first move?",
+      text: "At the start of “pick up the red cube”, the robot has no [previous move](/learn/52-history-and-shortcuts). Training filled that gap with the teacher’s first command, already pointing toward the cube. On its own, the robot received “stay still”. The clue it relied on had disappeared.",
       animation: HiddenAnswer,
     },
     {
-      title: "Taste one spoonful from both",
-      text: "Take one stored example, prepare it on both paths, and compare what reaches the model: its size, its range and its values. Wherever they differ, there is your skew. After fixing it, add a small automatic test that fails the moment the difference comes back.",
+      title: "Compare one moment both ways",
+      text: "Prepare the very first frame of a recording through both paths. Compare the pictures, arm state and previous command the model receives. Check the size, range and individual values. Expect the teacher’s future moves only during training. Keep a test for each mismatch you find.",
       animation: OneExample,
+    },
+    {
+      title: "What did the hint prove?",
+      text: "We tried giving the robot the teacher’s first move during testing. It succeeded 22 times in 100, up from once. This **probe** changed one input to reveal a shortcut. The robot still needed the teacher’s help. Starting demonstrations at rest removed the mismatch, yet the shortcut persisted.",
     },
   ],
   edgeCases: [
     "A mistake both paths share passes every comparison. Both can be wrong in the same way, and only a check of what the numbers should be will find it.",
     "A test that builds its own inputs can disagree with the real robot. Feed checks the way the robot is fed.",
     "Filler added to make training batches the same length can shift where a special marker sits, while the robot, with no filler, puts it elsewhere.",
-    "Closing a skew does not remove a shortcut both paths share. After the first move, the previous move still predicts the next one.",
+    "After the first move, repeating the last command often works. The arm can keep moving without checking where the cube is.",
   ],
   tips: [
     "Let one shared piece of code prepare inputs for both training and the robot, so there is only one way to get it wrong.",
     "Print the size and the smallest and largest value of every input, once from training and once from the robot.",
     "Write down what must never change, such as “padding a prompt must not change the answer”, and turn it into a test.",
-    "When a trained model looks broken, suspect the inputs before the model.",
+    "To see how different demonstrations can teach a robot to use its camera, follow [a robot that recovers](/learn/103-case-self-correction).",
   ],
-  takeaway: "The training score can't catch a mismatch between training and the robot; push one example through both paths and compare what the model receives.",
+  takeaway: "Compare what the model receives from a recording and from the robot, then test any fix without help from the teacher.",
   related: ["10-tokens", "32-testing-a-vlm", "52-history-and-shortcuts", "94-debugging-flowchart"],
   lab: [
     { label: "Policies with and without memory of their last move", href: "/lab#history" },

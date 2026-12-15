@@ -63,6 +63,10 @@ synced chapter is at `/learn/<slug>/full`. A lesson is one folder, `src/lessons/
 automatically; [AUTHORING.md](AUTHORING.md) explains how to write one, and the build checks the
 format.
 
+The six modules end in tabletop questions. In the maths sections, readers can change a value,
+watch the diagram respond and reveal the worked calculation line by line. The visual components
+live in `src/components/lesson/visuals/`.
+
 ## Figures
 
 A chapter asks for an interactive figure by id (`<!-- interactive: flow-matching -->`). Each

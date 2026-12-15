@@ -17,14 +17,14 @@ const FRAMES = [0, 2, 5, 7, 10];
 export function FlowSampling() {
   return (
     <AnimationFrame
-      title="Sampling: from noise to actions in 10 steps"
-      description="Forty-four random points are moved by the sampler in ten flow steps toward two demonstrated actions on the left and right. In the first steps every point heads for the middle, the average of the two. Around halfway the paths bend, and by the last step every point sits on one of the two actions and none is left in the middle."
+      title="From random numbers to a reach"
+      description="Each dot represents a separate attempt at planning a reach. In this example, the dots first move toward the middle, then split into two groups near the demonstrated actions."
       steps={[
-        "Start from pure noise: random points.",
-        "First steps: everything drifts toward the middle, the average.",
-        "Halfway, each point's best guess picks a side and the paths bend.",
-        "The points commit to the nearest demonstrated action.",
-        "After 10 steps every point sits on a real action. None is left in the gap.",
+        "Each dot starts a separate plan from random numbers.",
+        "At first both reaches look likely, so the dots drift toward the average.",
+        "As noise falls, a dot on the left fits the left reach better.",
+        "The dots split into two groups, one for each reach.",
+        "Here all the dots finish near a target. The arm would follow one plan.",
       ]}
       size={[480, 330]}
       hold={[1800, 1800, 1800, 1800, 3400]}

@@ -18,7 +18,7 @@ function ball(w: number): [number, number] {
   return [Math.round(toX(w) * 10) / 10, Math.round((toY(loss(w)) - R - 1) * 10) / 10];
 }
 
-/** The gradient arrow: downhill along the curve, as long as the slope is steep. */
+/** The descent arrow points against the gradient, downhill along the curve, as long as the slope is steep. */
 function arrowFrom(w: number): { from: [number, number]; to: [number, number]; length: number } {
   const [x, y] = ball(w);
   const dx = 95;
@@ -37,13 +37,13 @@ export function Downhill() {
   return (
     <AnimationFrame
       title="Walking downhill"
-      description="A toy valley: the height is the loss for each value of one weight. A ball stands on the slope. An arrow shows the downhill direction, the gradient. The ball takes a step that way, then another; the slope gets gentler near the bottom, so the steps shrink, and the ball settles at the lowest loss."
+      description="In this example, height shows the loss for each value of one weight. The arrow points downhill, opposite the gradient, and the ball takes smaller steps as the slope flattens."
       steps={[
-        "Height is the loss: how wrong the model is for each value of one weight (a toy).",
-        "The slope underfoot points downhill. That direction is the gradient.",
+        "Height shows the error as we change one weight in a toy model.",
+        "The gradient points uphill, so the arrow shows the opposite direction.",
         "Take one small step downhill.",
         "Feel the slope again, step again.",
-        "Near the bottom the slope is gentle, so the steps shrink. The loss is as low as it gets.",
+        "Near the bottom, a gentler slope means smaller steps.",
       ]}
       size={[480, 280]}
     >
@@ -70,7 +70,7 @@ export function Downhill() {
 
             <Arrow from={arrow.from} to={arrow.to} tone="ink" width={3} drawn={showArrow} opacity={showArrow ? 1 : 0} />
             <Label x={arrow.to[0] + 10} y={arrow.to[1] + 4} tone="ink" size={14} weight={700} anchor="start" opacity={step === 1 ? 1 : 0}>
-              gradient
+              downhill
             </Label>
 
             <Dot x={bx} y={by} r={R} tone="accent" />

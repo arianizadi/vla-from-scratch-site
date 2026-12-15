@@ -22,12 +22,12 @@ export function CheckpointPair() {
   return (
     <AnimationFrame
       title="Save both, test both"
-      description="Five save points of one run. At each, the trained weights and the averaged copy are tested on 100 new scenes. Early on both fail. At the middle save, while the robot learns to use the camera, the averaged copy succeeds 36% of the time and the trained weights 4%. Later both reach about 85%."
+      description="We tested both copies on the same 100 unseen layouts at five points during training. After two million samples the averaged copy scored 36% and the trained copy 4%, and both finished near 85%."
       steps={[
         "Five save points along one run. Each keeps both copies of the weights.",
-        "Test both on 100 new scenes. Early on, both fail.",
-        "Midway, while the robot learns to use the camera, the averaged copy is far ahead.",
-        "Later the two catch up with each other.",
+        "Both copies struggle at first on the same 100 unfamiliar scenes.",
+        "After two million samples the averaged copy succeeds nine times as often.",
+        "The gap narrows as training continues.",
       ]}
       size={[480, 270]}
     >
@@ -55,8 +55,8 @@ export function CheckpointPair() {
                 <Label x={X[i]} y={BASE + 22} tone="muted" size={14}>
                   {save.at}
                 </Label>
-                <Bar x={X[i] - 15} y={BASE - 1} height={H} value={on ? Math.max(0.015, save.trained / 100) : 0} width={24} tone="ink" opacity={on ? (step === 2 && !lit ? 0.4 : 1) : 0} delay={stagger(i, 60)} />
-                <Bar x={X[i] + 15} y={BASE - 1} height={H} value={on ? Math.max(0.015, save.averaged / 100) : 0} width={24} tone="accent" opacity={on ? (step === 2 && !lit ? 0.4 : 1) : 0} delay={stagger(i, 60) + 40} />
+                <Bar x={X[i] - 15} y={BASE - 1} height={H} value={on ? save.trained / 100 : 0} width={24} tone="ink" opacity={on ? (step === 2 && !lit ? 0.4 : 1) : 0} delay={stagger(i, 60)} />
+                <Bar x={X[i] + 15} y={BASE - 1} height={H} value={on ? save.averaged / 100 : 0} width={24} tone="accent" opacity={on ? (step === 2 && !lit ? 0.4 : 1) : 0} delay={stagger(i, 60) + 40} />
               </g>
             );
           })}
@@ -67,7 +67,7 @@ export function CheckpointPair() {
             36%
           </Label>
           <Label x={452} y={BASE + 42} tone="muted" size={14} anchor="end">
-            examples seen →
+            samples in millions
           </Label>
         </>
       )}

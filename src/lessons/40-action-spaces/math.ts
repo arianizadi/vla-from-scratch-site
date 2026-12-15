@@ -9,7 +9,10 @@ export const math = [
       [String.raw`\theta`, "how much the joint turns, in radians (one full turn is about 6.28)"],
     ],
     metaphor: "A door: the same small turn at the hinge moves the handle more than a point near the hinge.",
-    example: String.raw`With the gripper $r = 0.5$ m from the base joint and an error of $\theta = 0.01$ rad (about half a degree), the gripper is off by $d = 0.5 \times 0.01 = 0.005$ m, or 5 mm.`,
+    example: String.raw`The gripper sits $r = 0.5$ metres from the turning joint.
+The joint turns an extra $\theta = 0.01$ radians, about half a degree.
+Multiply the reach by that turn. The extra travel is $d = 0.5 \times 0.01 = 0.005$ metres.
+There are 1,000 millimetres in a metre. The gripper travels an extra $0.005 \times 1000 = 5$ mm.`,
   },
   {
     title: "Why changes pile up",

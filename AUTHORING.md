@@ -204,3 +204,17 @@ In the browser:
 
 `/learn` and the landing page pick up the new lesson by themselves: its minutes replace "Being
 written" in the course outline.
+
+### Visual maths
+
+Each formula in the course has a small interactive demonstration above the notation. Add the
+component to `src/components/lesson/visuals/` and register it by lesson slug in that folder’s
+`index.tsx`. The component order follows the entries in `math.ts`. Keep the initial values in
+sync with the worked example, label every control, and show the arithmetic and its units in text.
+Check the endpoints of each slider, light and dark themes and a 320px viewport. A still diagram
+and all worked steps must remain readable without JavaScript. Use line breaks in the example to
+separate each operation, especially when changing units or explaining a new symbol.
+
+The last lesson in each module also has a short tabletop question in
+`src/components/lesson/ModuleCheck.tsx`. Keep the course link, section anchor and saved position
+in sync if the last lesson changes.

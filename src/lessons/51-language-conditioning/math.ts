@@ -8,7 +8,9 @@ export const math = [
       [String.raw`P`, "how often a policy that ignores the words still ends at the named object"],
     ],
     metaphor: "Guessing a multiple-choice question with three options: you are right one time in three without reading it.",
-    example: String.raw`With $k = 3$ objects, a deaf policy scores about $1/3 \approx 33\%$. Scoring $30\%$ or $35\%$ says nothing; scoring $95\%$ says it listens.`,
+    example: String.raw`Put three objects on the table. Ask for each one equally often.
+A policy that ignores the instruction and always picks the left object has a $1/3 \approx 33\%$ chance of picking the right one.
+Repeat on many random layouts. A score near $33\%$ is consistent with guessing. A score of $95\%$ is strong evidence that some information about the target gets through.`,
   },
   {
     title: "Does it follow the object? The slope",

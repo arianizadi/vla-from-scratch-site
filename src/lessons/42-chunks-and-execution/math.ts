@@ -8,7 +8,10 @@ export const math = [
       [String.raw`h`, "how many actions of each chunk are played before looking again"],
     ],
     metaphor: "A reader who glances up from a map every few lines instead of after every word.",
-    example: String.raw`At $f = 20$ actions a second, playing $h = 8$ per chunk means $20 / 8 = 2.5$ looks a second, one every $0.4$ s. Deciding every tick ($h = 1$) would mean 20 looks a second.`,
+    example: String.raw`Our arm follows $f = 20$ commands each second.
+It uses $h = 8$ commands from each plan, so the policy looks $20 / 8 = 2.5$ times a second.
+Each group of eight commands takes $8 / 20 = 0.4$ seconds.
+If the arm used one command per plan, the policy would need $20$ looks a second.`,
   },
   {
     title: "How many examples one demonstration gives",

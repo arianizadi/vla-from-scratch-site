@@ -41,11 +41,11 @@ export function LookAgain() {
   return (
     <AnimationFrame
       title="Look, move, look again"
-      description="The arm moves toward a cube in small steps, and after every step the camera takes a new picture. Halfway, someone pushes the cube to the right. The next picture shows the new place, so the next moves head there, and the arm grasps and lifts the cube."
+      description="The arm follows a few commands at a time, then the policy checks the camera again. When someone pushes the cube to the right, the policy adjusts the reach and the arm lifts the cube."
       steps={[
         "This time, follow the red cube. The robot takes a picture and starts to reach.",
-        "A new picture, a new move.",
-        "Each small move starts with a fresh look.",
+        "The arm follows the first few commands.",
+        "A fresh picture helps the policy plan the next part of the reach.",
         "Someone pushes the cube. The next picture shows it.",
         "So the next moves head to where the cube is now.",
         "The gripper closes around the cube in its new position.",

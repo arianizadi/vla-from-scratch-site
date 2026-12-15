@@ -1,21 +1,22 @@
-/**
- * The maths behind the lesson, each piece with a picture and a worked example.
- * Rendered by the lesson page when present; not imported by lesson.ts.
- */
-
+/** The cosine schedule below starts when warm-up ends. */
 export const math = [
   {
     title: "A stride that shrinks on a plan",
     formula: String.raw`\eta(t) = \eta_{\min} + \tfrac{1}{2}\,(\eta_{\max} - \eta_{\min})\left(1 + \cos\frac{\pi t}{T}\right)`,
     symbols: [
-      [String.raw`\eta(t)`, "the stride at training step t"],
-      [String.raw`\eta_{\max}`, "the largest stride, reached right after the warm-up"],
-      [String.raw`\eta_{\min}`, "the smallest stride, reached at the very end"],
-      [String.raw`t`, "how many steps have been taken since the warm-up"],
-      [String.raw`T`, "how many steps the whole run is planned to take"],
+      [String.raw`\eta(t)`, "the learning rate at step t after warm-up"],
+      [String.raw`\eta_{\max}`, "the largest rate, reached at the end of warm-up"],
+      [String.raw`\eta_{\min}`, "the smallest rate, reached at the end of the slowdown"],
+      [String.raw`t`, "the number of updates since warm-up ended"],
+      [String.raw`T`, "the planned number of updates after warm-up"],
+      [String.raw`\cos`, "the cosine function gives the slowdown its smooth curve"],
+      [String.raw`\pi`, "half a turn in radians, about 3.14"],
     ],
-    metaphor: "A car slowing to park: full speed on the road, a smooth slowdown, and a crawl at the spot. A shorter road means braking sooner.",
-    example: String.raw`With $\eta_{\max} = 0.0005$ and $\eta_{\min} = 0.00001$: at the start $\cos 0 = 1$, so $\eta = 0.0005$. Halfway, $\cos\frac{\pi}{2} = 0$, so $\eta = 0.00001 + \tfrac12 \times 0.00049 \approx 0.00026$. At the end $\cos\pi = -1$, so $\eta = 0.00001$. Halve $T$ and every one of these moments comes twice as early.`,
+    metaphor: "Imagine easing a car into a parking space. A shorter approach means braking sooner.",
+    example: String.raw`After warm-up the rate starts at $\eta_{\max} = 0.0005$ and ends at $\eta_{\min} = 0.00001$.
+Halfway through the slowdown, $t/T = 1/2$ and $\cos(\pi/2) = 0$.
+The rate is halfway between those limits, $0.00001 + \tfrac12 \times 0.00049 = 0.000255$.
+Halving $T$ brings the midpoint twice as close to the end of warm-up.`,
   },
   {
     title: "The averaged copy",
@@ -23,9 +24,12 @@ export const math = [
     symbols: [
       [String.raw`\bar w`, "the averaged copy of one weight"],
       [String.raw`w`, "the trained weight right after this step"],
-      [String.raw`d`, "how much of the old average to keep, a number just below 1"],
+      [String.raw`d`, "the fraction of the previous average to keep"],
     ],
-    metaphor: "A slow follower on a leash: each step it closes a small part of the gap to the walker, so the walker's zigzags barely reach it.",
-    example: String.raw`With $d = 0.9$, $\bar w = 1.0$ and a new trained value $w = 2.0$: $0.9 \times 1.0 + 0.1 \times 2.0 = 1.1$. One jolt of $+1$ moves the average by only $0.1$. The average remembers roughly the last $1/(1-d) = 10$ steps; with $d = 0.9999$, about $10{,}000$.`,
+    metaphor: "Think of two runners. The second closes part of the gap on each step, so a sudden burst from the leader barely changes the follower’s pace.",
+    example: String.raw`Suppose the old average is $\bar w = 1$ and the latest trained weight is $w = 2$.
+Choose $d = 0.9$ to keep 90% of the old average.
+The new average is $0.9 \times 1 + 0.1 \times 2 = 1.1$.
+It moved only $0.1$ toward the new weight.`,
   },
 ];

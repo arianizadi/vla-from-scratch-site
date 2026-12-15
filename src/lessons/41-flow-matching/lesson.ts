@@ -6,41 +6,41 @@ import { StepCount } from "./animations/StepCount";
 
 export default defineLesson({
   slug: "41-flow-matching",
-  idea: "Instead of guessing one action, the policy learns to turn random noise into an action, so two right answers never blur into a wrong one.",
+  idea: "A robot can learn to turn random numbers into a reach for either of two cubes, avoiding the empty space between them.",
   beats: [
     {
       title: "Two right answers, one wrong average",
-      text: "Told “meet me at the left door or the right door”, splitting the difference walks you into the wall. A policy trained to give one answer does exactly that: it learns the **average** of the right answers. With two identical cubes, the robot grabs the empty gap between them.",
+      text: "Imagine two identical cubes. Half the demonstrations reach left and half reach right. Suppose we score a single prediction by squaring each miss and adding them up. The **average** reach gets the best score, yet the gripper closes on empty air.",
       animation: AveragingFails,
     },
     {
-      title: "Learn which way is clean",
-      text: "Training blends a real action with random noise, sometimes a little, sometimes a lot. The policy sees the blend and learns one thing: the direction from the action toward the noise. Every blend has one clear answer, so nothing gets averaged away. This recipe is called **flow matching**.",
+      title: "Mix a real move with noise",
+      text: "Mix an expert’s action with **noise**, a list of random numbers the same length as the action. The policy sees the scene, the mixture and how much noise we added. It learns to predict the arrow from action to noise. We call this **flow matching**.",
       animation: NoisePath,
     },
     {
       title: "Walk back from noise",
-      text: "Like a sculptor revealing a figure, the policy starts from pure noise and takes a few small **flow steps** against that direction. Early on, every point heads for the middle. As the noise fades, each one commits to a side. Every draw ends on one real action.",
+      text: "Start with random numbers. Take a small step against the predicted arrow and ask again. At first both reaches look likely. As noise fades, one usually becomes a better fit. These **flow steps** happen inside the computer. The arm receives the finished plan.",
       animation: FlowSampling,
     },
     {
       title: "Enough steps to commit",
-      text: "One big step is a guess made at full noise: the average again. A handful of steps gives each draw time to pick a side; more steps cost time on the robot. On our policies, few steps were enough for one, too few for others, so test before choosing.",
+      text: "In the two-cube example, one big step lands in the middle again. Several smaller steps give the policy time to pick a side. Extra steps cost time, and different policies need different amounts. Test how often the robot succeeds at each setting.",
       animation: StepCount,
     },
   ],
   edgeCases: [
     "A gripper closing on empty table does not always mean averaging. Here it usually meant the policy was not looking at the scene at all.",
-    "Too few steps quietly bring the average back. The robot still moves smoothly, but to the wrong place.",
+    "Different demonstrations can produce the same mixture. The policy can still average their arrows, especially when there is a lot of noise.",
     "Papers disagree on which end is noise and which is the action. Mixing two conventions flips the direction the policy walks.",
     "A policy that is also given its previous action must keep that part clean between steps, or it drifts somewhere it never trained.",
   ],
   tips: [
     "Try a few step counts on the exact policy you will run; the best number varies.",
-    "Draw twice for the same scene. Two different but sensible actions mean the walk from noise works.",
+    "Keep the scene fixed and try two different starting points. Does each plan lead to a cube?",
     "One step behaves like plain averaging, which makes it a useful yardstick to compare against.",
   ],
-  takeaway: "Flow matching teaches a policy to walk from noise to an action, so it lands on one right answer instead of the average of several.",
+  takeaway: "With flow matching, the policy refines random numbers into a plan that can lead to either cube.",
   related: ["40-action-spaces", "42-chunks-and-execution", "52-history-and-shortcuts", "92-measuring-failure"],
   lab: [
     { label: "Success and speed with different numbers of flow steps", href: "/lab#sampler" },

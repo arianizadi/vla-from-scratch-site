@@ -7,49 +7,53 @@ import { StrideSize } from "./animations/StrideSize";
 
 export default defineLesson({
   slug: "80-the-training-loop",
-  idea: "Training repeats one small move millions of times: guess, measure the miss, and nudge every weight a little downhill, with steps that start big and shrink.",
+  idea: "Each training step uses a group of recorded examples to adjust the model’s predictions, and we can test each saved copy on the arm.",
   beats: [
     {
-      title: "Walking downhill in the dark",
-      text: "Training a policy is the same foggy walk downhill as [training a language model](/learn/13-training-a-language-model). The height is the loss: how far the guessed actions are from the demonstrated ones. The **gradient** is the slope underfoot. Each training step moves every **weight**, one of the model's adjustable numbers, a little downhill.",
+      title: "Which way lowers the error?",
+      text: "Take a [red cube demonstration](/learn/70-demonstrations). [Flow matching](/learn/41-flow-matching) mixes the recorded moves with noise. The model predicts the direction from those moves toward the noise. Its error is the **loss**. On this hill, height shows the loss as one adjustable number, a **weight**, changes.",
       animation: Downhill,
     },
     {
-      title: "How big a step",
-      text: "The **learning rate** is the stride. Too big, and the hiker leaps over the valley floor and lands higher up. Too small, and the run ends before reaching the bottom. For a robot policy, the right stride is the difference between a model that learns and one that thrashes.",
+      title: "How big a step?",
+      text: "The **gradient** points uphill, toward greater loss. A small step the other way can lower it. The **learning rate** sets the size of that step. Too large, and we can overshoot the valley. Too small, and training may end before the model learns to aim.",
       animation: StrideSize,
     },
     {
-      title: "Slow down as you arrive",
-      text: "Runs start with a brief **warm-up**, then shrink the stride smoothly, like slowing a car near its parking spot. The slowdown is planned for the run's total length. So a short run is already crawling early on, and can stop before the robot has learned to use its camera.",
+      title: "Why the training plan matters",
+      text: "We start with a brief **warm-up**, increasing the learning rate. Then we gradually reduce it. The planned length of training sets the pace. A shorter plan starts slowing down earlier, sometimes before the robot has learned to find the cube.",
       animation: ScheduleCurves,
     },
     {
-      title: "A calmer copy of the weights",
-      text: "Every batch of examples jolts the weights, like a shaky hand on a camera. Training also keeps a **moving average**: a second copy that moves only a small fraction toward the trained weights after each step. It keeps the trend and leaves out the shake.",
+      title: "Keep a steadier copy",
+      text: "One group of practice cards might contain more easy grasps than the next. That can make the weights jump around. A **moving average** keeps a second copy. After each update it moves partway toward the latest trained weights, smoothing out those jumps.",
       animation: EmaSmoothing,
     },
     {
       title: "Save both, test both",
-      text: "A **checkpoint** is a save point: the training state, written to disk at intervals. Each keeps both copies. Usually they score alike. In one run, midway through learning to use the camera, the averaged copy succeeded nine times as often. Testing both costs one extra file.",
+      text: "A **checkpoint** saves the state of training, including both copies of the weights. Give each copy the same unfamiliar scenes and let it control the arm. At one checkpoint, the trained copy succeeded 4% of the time and the averaged copy 36%. Later the gap narrowed.",
       animation: CheckpointPair,
+    },
+    {
+      title: "Count the updates",
+      text: "Drawing one card counts as one **sample**, even if we’ve seen it before. A **batch** groups cards for a single update to the trainable weights. Our run used 64 cards per batch. A million samples gave 15,625 updates without collecting another grasp.",
     },
   ],
   edgeCases: [
-    "A falling loss is not a working robot. The loss can sit nearly flat while success climbs from zero: see [Loss is not success](/learn/91-loss-is-not-success).",
+    "Even a nearly flat loss can hide a jump in [successful grasps](/learn/91-loss-is-not-success).",
     "Changing a run's planned length halfway changes its stride too, because the slowdown is computed from the total.",
     "Two scores for the same save point may come from the two copies. Always note which copy was tested.",
-    "Neighbouring save points a few points apart are noise, not progress: the same weights move that much on new scenes.",
+    "A few points between checkpoints can come from chance. The same weights can score differently on fresh layouts.",
     "A run judged too early looks like a failed design: the skill of looking at the scene can arrive late and fast.",
   ],
   tips: [
     "Decide the run's length first; the stride plan follows from it.",
     "Judge a design only after a run as long as one that worked.",
     "Keep the averaged copy at every save point and test both copies.",
-    "Look at the loss to catch broken training, which never falls at all, not to rank models.",
+    "If the loss never falls, check the training process. Compare grasp success on the same scenes before ranking the models.",
   ],
-  takeaway: "Training is millions of small downhill steps whose size shrinks on a plan set by the run's length. Keep a calm averaged copy too, and test both.",
-  related: ["41-flow-matching", "71-how-much-data-and-training", "81-surviving-long-runs", "91-loss-is-not-success"],
+  takeaway: "Each batch gives the model one chance to improve, and testing both saved copies shows which one grasps the object more often.",
+  related: ["13-training-a-language-model", "41-flow-matching", "71-how-much-data-and-training", "81-surviving-long-runs", "91-loss-is-not-success"],
   lab: [{ label: "Final checkpoints, trained and averaged weights", href: "/lab#final-checkpoints" }],
   tryIt: ["training-step"],
 });

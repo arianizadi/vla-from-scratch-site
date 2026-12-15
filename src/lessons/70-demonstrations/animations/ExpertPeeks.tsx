@@ -20,11 +20,11 @@ export function ExpertPeeks() {
   return (
     <AnimationFrame
       title="A teacher that peeks"
-      description="The demonstrations come from a scripted expert, a small hand-written program. It reads the cube's exact position from the simulator, which the robot being trained never gets: the robot only gets camera pictures. Small random changes in speed and aim make every demonstration a little different."
+      description="The scripted expert reads the exact position of the cube from the simulator and varies each reach slightly. The robot has to locate the cube in its camera images."
       steps={[
-        "The teacher is a scripted expert: a small program, not a person.",
-        "It peeks: it reads the cube's exact position from the simulator.",
-        "The robot it teaches will only ever get the camera pictures.",
+        "A small program acts as the teacher.",
+        "It can ask the simulator exactly where the cube is.",
+        "The robot has to work out where the cube is from the pictures.",
         "Small random wobbles in speed and aim make every run a little different.",
       ]}
       size={[480, 290]}
@@ -43,7 +43,7 @@ export function ExpertPeeks() {
           <rect className="a-t t-action a-fill" x={398} y={118} width={12} height={12} rx={2} style={{ opacity: step >= 2 ? 1 : 0 }} />
           <circle className="a-t t-muted a-fill" cx={430} cy={124} r={5} style={{ opacity: step >= 2 ? 1 : 0 }} />
           <Label x={410} y={164} tone="vision" size={13} opacity={step >= 2 ? 1 : 0}>
-            the robot gets this
+            camera view
           </Label>
 
           {PATHS.map((d, index) => (

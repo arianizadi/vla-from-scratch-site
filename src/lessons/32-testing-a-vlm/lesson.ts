@@ -15,7 +15,7 @@ export default defineLesson({
     },
     {
       title: "Ask what only the picture knows",
-      text: "Show a scene the model has never seen, stop the caption at “from left to right:”, and let it finish. The simulator knows the true order. Guessing three objects in the right order succeeds about 1 time in 24, so a high score means the model really looked.",
+      text: "Ask the model to list the objects in a new picture from left to right. The simulator picks three of four objects. A blind guess has four choices on the left, three in the middle and two on the right. Only one of 24 lists matches.",
       animation: FinishSentence,
     },
     {

@@ -10,6 +10,7 @@ import type { Lesson, MathEntry } from "@/lessons/define";
 import { AnimationSlot } from "@/lessons/AnimationSlot";
 import { lessonMinutes } from "@/lessons/validate";
 import { Inline } from "./Inline";
+import { ModuleCheck, checks } from "./ModuleCheck";
 import { MATH_TITLE, MathSection } from "./MathSection";
 
 /** Tell readers what to investigate before they open a figure. */
@@ -220,12 +221,14 @@ export function LessonLocation({ place, total }: { place?: CourseLesson; total: 
 export function LessonView({ chapter, lesson, math, place, total, title, parts, previous, next, related }: LessonViewProps) {
   const minutes = lessonMinutes(lesson);
   const hasMath = math !== undefined && math.length > 0;
+  const check = checks[lesson.slug];
   const sections = [
     ...lesson.beats.map((beat, index) => ({ id: `beat-${index + 1}`, text: beat.title, section: String(index + 1) })),
     ...(hasMath ? [{ id: "math", text: MATH_TITLE, section: "" }] : []),
     { id: "edge-cases", text: "What could go wrong", section: "" },
     { id: "takeaway", text: "Takeaway", section: "" },
     ...(lesson.tryIt?.length ? [{ id: "try-it", text: "Try it yourself", section: "" }] : []),
+    ...(check ? [{ id: "module-check", text: "Check your understanding", section: "" }] : []),
   ];
   const fullHref = `/learn/${chapter.slug}/full`;
 
@@ -289,7 +292,7 @@ export function LessonView({ chapter, lesson, math, place, total, title, parts, 
               })}
             </ol>
 
-            {hasMath ? <MathSection entries={math} skipHref="#edge-cases" /> : null}
+            {hasMath ? <MathSection slug={lesson.slug} entries={math} skipHref="#edge-cases" /> : null}
 
             <section id="edge-cases" aria-label="What could go wrong, and tips" className="lesson-lists">
               <div className="lesson-list lesson-list-edges">
@@ -352,6 +355,8 @@ export function LessonView({ chapter, lesson, math, place, total, title, parts, 
                 </div>
               </section>
             ) : null}
+
+            {check ? <ModuleCheck check={check} /> : null}
 
             <UpNext place={place} total={total} previous={previous} next={next} />
 

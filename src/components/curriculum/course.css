@@ -769,22 +769,7 @@
 .math-visual {
   margin-top: 24px;
 }
-.math-pair > *,
-.math-symbol > * {
-  min-width: 0;
-}
-.math-pair {
-  display: grid;
-  gap: 14px;
-  margin-top: 24px;
-}
-@container (min-width: 720px) {
-  .math-pair {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    align-items: start;
-    gap: 18px;
-  }
-}
+.math-symbol > * { min-width: 0; }
 .math-label {
   display: flex;
   align-items: center;
@@ -795,20 +780,25 @@
   font-weight: 700;
 }
 .math-glyph {
+  flex: none;
+  margin-top: 3px;
   color: var(--accent);
 }
 .math-metaphor {
-  padding: 18px 20px;
-  border-radius: var(--radius-card);
-  background-color: var(--surface-2);
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  margin-top: 20px;
 }
 .math-metaphor-text {
-  margin: 8px 0 0;
-  font-size: 1.125rem;
+  max-width: 65ch;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 1.0625rem;
   line-height: 1.5;
 }
 .math-example {
-  padding-block: 14px 0;
+  padding-block: 20px 0;
 }
 .math-steps {
   display: grid;
@@ -890,3 +880,12 @@
 .lesson-math .katex {
   position: relative;
 }
+.course-check {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 48px;
+  margin-top: 4px;
+  font-weight: 600;
+}
+.course-check svg { flex: none; }

@@ -37,12 +37,12 @@ export function RecordEpisode() {
   return (
     <AnimationFrame
       title="One demonstration, recorded"
-      description="An expert picks up the red cube while a recorder runs. At every moment it stores what the cameras saw and the command the expert sent next. One run of the task is about 66 such moments, 20 every second."
+      description="The instruction to pick up the red cube stays the same throughout the recording. At each moment we save both camera views, the arm and gripper positions and the expert’s next command."
       steps={[
-        "An expert picks up the red cube. The recorder is running.",
-        "Every moment, it stores what the cameras saw…",
-        "…and the command the expert sent next.",
-        "One run: about 66 such moments, 20 every second.",
+        "The same instruction goes with every moment of this reach.",
+        "The recorder saves the camera views and the positions of the arm and gripper.",
+        "The command that comes next tells us what the expert did.",
+        "A typical grasp takes about 66 recorded moments at 20 per second.",
       ]}
       size={[480, 296]}
     >
@@ -53,6 +53,9 @@ export function RecordEpisode() {
           <Thing kind="can" x={372} y={TABLE} tone="muted" />
           <Arm base={BASE} lengths={LENGTHS} angles={POSES[step]} open={step >= 3 ? 0.75 : 1} />
 
+          <Label x={450} y={55} tone="language" size={15} weight={700} anchor="end">
+            Pick up the red cube
+          </Label>
           <circle className="a-t t-failure a-fill" cx={444} cy={28} r={6} style={{ opacity: step <= 2 ? 1 : 0.3 }} />
           <Label x={432} y={28} tone="muted" size={13} anchor="end">
             recording

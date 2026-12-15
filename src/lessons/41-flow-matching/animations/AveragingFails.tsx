@@ -21,7 +21,7 @@ export function AveragingFails() {
       steps={[
         "Two cubes, and nothing in the scene says which one to pick.",
         "Half the demonstrations reach left, half reach right. Both are correct.",
-        "Trained to give one answer, the policy settles on the average: the middle.",
+        "The middle gets the lowest total squared error across both reaches.",
         "So the policy closes on the empty gap. No demonstration ever did that.",
       ]}
       size={[480, 290]}

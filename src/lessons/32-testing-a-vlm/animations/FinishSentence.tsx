@@ -18,10 +18,10 @@ export function FinishSentence() {
       title="Ask what only the picture knows"
       description="The model is shown a scene it has never seen and a caption cut off at from left to right. It finishes the sentence, naming the objects in order. The simulator computes the true order, and the two are compared. Guessing the order of three objects out of four is right about 1 time in 24."
       steps={[
-        "A scene the model has never seen.",
+        "The simulator chose the cube, can and nut this time. It left out the yellow T block.",
         "Cut the caption right where the answer starts.",
         "The model finishes it, one object at a time.",
-        "Compare with the true order from the simulator. Guessing is right about 1 time in 24.",
+        "The model got all three right. A blind guess has a 1 in 24 chance.",
       ]}
       size={[480, 280]}
     >
@@ -54,7 +54,7 @@ export function FinishSentence() {
             </g>
           ))}
           <Label x={250} y={258} tone="muted" size={14} opacity={step === 3 ? 1 : 0}>
-            by luck: about 1 in 24
+            4 × 3 × 2 = 24 possible lists
           </Label>
         </>
       )}

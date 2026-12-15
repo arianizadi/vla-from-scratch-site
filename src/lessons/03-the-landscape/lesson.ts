@@ -6,16 +6,16 @@ import { TwoWaysToMove } from "./animations/TwoWaysToMove";
 
 export default defineLesson({
   slug: "03-the-landscape",
-  idea: "Today's robot models all pair a reader with a mover; they differ in how they produce moves, what they start from, and how much the mover sees.",
+  idea: "Compare robot models by how they choose a move, what they learned before training and how much of the picture reaches the arm.",
   beats: [
     {
       title: "A reader and a mover",
-      text: "Think of a navigator and a driver. Every robot model has a **backbone**, the part that reads the picture and the words and turns them into numbers, and an **action head**, the part that turns those numbers into motion. Today's model families differ in how each half is built.",
+      text: "Think of a navigator and a driver. The models we build have a **backbone**, the part that reads the picture and the words and turns them into numbers, and an **action head**, the part that turns those numbers into motion. Today's model families differ in how each half is built.",
       animation: ReaderAndMover,
     },
     {
       title: "Writing moves, or sketching them",
-      text: "Some models write a motion like a sentence: each joint's move is rounded to one of 256 notches and said as a number, one after another. Others start from a random scribble and clean it into a smooth motion, so two equally good moves never blur together.",
+      text: "Some models round each joint’s move to one of 256 settings and predict those numbers like words in a sentence. Others start with random numbers and refine them into a smooth reach. This can help the arm choose between two good paths.",
       animation: TwoWaysToMove,
     },
     {

@@ -24,20 +24,20 @@ export function StepCount() {
   return (
     <AnimationFrame
       title="How many flow steps?"
-      description="The same random starting points are run through the sampler with 1, 2, 4 and 10 flow steps. With 1 step every draw lands in the middle, on the average. With 2, most still end between the targets. With 4, most land on a target, and with 10 all of them do."
+      description="Each row starts with the same random points. In this example, one step puts all the points in the gap, four steps bring most points close to a target and ten bring them all close."
       steps={[
-        "The same noise, walked back in 1, 2, 4 and 10 flow steps.",
-        "1 step is one jump, aimed at the average: nothing lands on a target.",
-        "2 steps: the side is picked halfway, too late. Most end in between.",
-        "4 steps: most draws reach a target.",
-        "10 steps: all of them. Fewer steps are faster but can fall short.",
+        "Each row starts with the same random points.",
+        "One big step leaves every point in the gap.",
+        "With two steps, a few points get close to a target.",
+        "With four steps, most points get close.",
+        "With ten steps, every point gets close in this example.",
       ]}
       size={[480, 290]}
     >
       {(step) => (
         <>
           <Label x={470} y={24} tone="muted" size={13} anchor="end">
-            on a target
+            near a target
           </Label>
           {ROWS.map((row, rowIndex) => {
             const done = step >= rowIndex + 1;

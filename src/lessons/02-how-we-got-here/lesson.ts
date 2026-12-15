@@ -20,12 +20,12 @@ export default defineLesson({
     },
     {
       title: "Robots that learn by copying",
-      text: "In 1988 a van learned to steer by watching a human driver: for each camera view, copy the driver's action. This is **imitation learning**. The catch: a small slip takes it somewhere no example showed, where it slips more. Examples of getting back on track are the cure.",
+      text: "In 1988, a model learned to steer from camera and range images paired with steering directions. Learning to copy an expert is called **imitation learning**. A small slip can put a robot somewhere it has never practised. Showing it how to recover can help.",
       animation: DriftOffPath,
     },
     {
       title: "The three lines meet",
-      text: "Around 2023, researchers took a model that already read and saw, and taught it robot actions too: a **vision-language-action model**, or VLA. The web taught it what a cube is; robot demonstrations taught it how to grab one. Those demonstrations are still the scarce part: nobody posts them online.",
+      text: "In 2023, researchers trained a model that could already read and recognise objects to predict robot actions. The model could identify a cube from pictures and captions. To learn a grasp it needed something rarer, a recording of what the arm saw and did together.",
       animation: ThreeLinesMeet,
     },
   ],

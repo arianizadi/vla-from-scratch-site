@@ -6,38 +6,42 @@ import { SlidingWindow } from "./animations/SlidingWindow";
 
 export default defineLesson({
   slug: "70-demonstrations",
-  idea: "A robot learns by copying recorded examples, what it saw and what the expert did next, so it can only learn what those examples show.",
+  idea: "One recorded grasp gives the robot many chances to learn which move fits the instruction, the camera view and the position of its arm.",
   beats: [
     {
-      title: "Learning by copying",
-      text: "Think of a dashcam in a driving lesson: each frame shows the road and what the instructor did next. A demonstration is one recorded run of the task done right. Each moment stores the camera pictures, the arm's position and the next command. The robot learns to copy that pairing.",
+      title: "Record one successful grasp",
+      text: "“Pick up the red cube.” A teacher reaches, closes the gripper and lifts. A **demonstration** records that successful attempt. The instruction stays the same throughout. At each moment we save both camera views, the arm’s position, the gripper opening and the teacher’s next command.",
       animation: RecordEpisode,
     },
     {
-      title: "A teacher that peeks",
-      text: "In a simulator the teacher can be a **scripted expert**: a hand-written program. It cheats by reading each object's exact position, which the robot, seeing only pictures, never gets. Small random changes in speed and aim keep every demonstration slightly different, so the robot learns a skill, not one path.",
+      title: "How does the teacher find the cube?",
+      text: "Our **scripted expert** is a program that reads the cube’s exact position from the simulator. The robot has to find it in the images. We vary the teacher’s speed and aim slightly so the robot sees several ways to make a good grasp.",
       animation: ExpertPeeks,
     },
     {
-      title: "One run, many practice cards",
-      text: "Training does not swallow whole runs. As with [action chunks](/learn/42-chunks-and-execution), each moment becomes one practice card, a **window**: the picture then, plus the next 15 moves. A run of about 66 moments gives about 66 cards, and the cards from all runs are shuffled together.",
+      title: "One grasp, many practice cards",
+      text: "Pause the recording before the gripper closes. On the front of a practice card, put the instruction, pictures and arm state. On the back, put the next [15 commands](/learn/42-chunks-and-execution). This card is a **window**. Each recorded moment starts a new one.",
       animation: SlidingWindow,
     },
     {
-      title: "Clean examples teach clean habits",
-      text: "If the object never moves and every run starts the same way, the robot never sees a [recovery](/learn/43-imitation-learning), and fails the first time something is bumped. An expert that plans again after every look can show recoveries, but only if some demonstrations contain bumps.",
+      title: "Show the robot how to recover",
+      text: "Slide the red cube sideways during a reach. A teacher following the original plan closes on empty space. A teacher that looks again can turn back. Recording that correction gives the robot an example of [how to recover](/learn/103-case-self-correction).",
       animation: Bump,
+    },
+    {
+      title: "Same table, different request",
+      text: "Leave the cube and the green can in place. Ask for the cube, then record a second demonstration asking for the can. The opening pictures match, but the correct reaches differ. Only the [instruction](/learn/51-language-conditioning) tells the robot which reach to copy.",
     },
   ],
   edgeCases: [
     "A failed demonstration is quietly dropped, so an expert that struggles on hard scenes leaves you mostly easy ones.",
     "The expert sees what the robot cannot. A move that depends on that hidden knowledge cannot be copied from pictures alone.",
-    "Near the end of a run the next 15 moves run past the finish, so the last moment is repeated to fill the card.",
+    "Near the end, fewer than 15 commands remain. We fill the empty spaces with copies of the last command and skip those copies when scoring the prediction.",
     "An expert that never makes mistakes never shows how to fix one.",
   ],
   tips: [
-    "Watch a handful of demonstrations before training on thousands of them.",
-    "Check how often the expert itself succeeds; it sets the ceiling for the robot.",
+    "Cover the instruction on both cards. If you can still tell which object to aim for, look for another clue the robot could use.",
+    "Check which scenes the teacher struggled with. The successful recordings may leave out the hardest examples.",
     "Decide on purpose what varies between runs: start pose, object places, bumps.",
     "Keep the scenes you test on separate from the scenes you train on.",
   ],

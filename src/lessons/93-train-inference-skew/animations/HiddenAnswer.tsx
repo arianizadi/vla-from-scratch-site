@@ -33,12 +33,12 @@ export function HiddenAnswer() {
   return (
     <AnimationFrame
       title="An answer hidden in the input"
-      description="A policy with history gets its previous move as an input slot. In training, the first slot of an example was filled with a copy of the expert's first move, which already points at the target, so the policy learned to follow that hint. On the robot the same slot says stay still, the hint is gone, and the policy does not know where to go."
+      description="At the start of a recording, the previous move slot contains the teacher’s first command, a clue to the cube’s position. When the robot works alone, that slot tells it to hold still."
       steps={[
         "A policy with history gets its previous move as an input.",
-        "A training example that starts at the beginning has no previous move. A copy of the expert's first move fills the gap.",
-        "That copy already points at the target. The policy learns to follow the hint.",
-        "On the robot, the slot says ‘stay still’. No hint, and the policy is lost.",
+        "At the start of the recording, a copy of the teacher’s first move fills the gap.",
+        "The teacher’s command gives away the direction of the red cube.",
+        "On its own, the robot gets “stay still” and loses the hint.",
       ]}
       hold={[2400, 3000, 2600, 3200]}
       size={[480, 290]}

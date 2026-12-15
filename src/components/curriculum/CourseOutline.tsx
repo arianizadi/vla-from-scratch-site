@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ModuleArt } from "@/components/landing/ModuleArt";
+import { checks } from "@/components/lesson/ModuleCheck";
 import { Glyph } from "@/components/ui/Glyph";
 import type { CourseOutline as Outline } from "@/lib/course";
 
@@ -18,6 +19,7 @@ export function CourseOutline({ course, ready }: { course: Outline; ready: Reado
     <div className="course">
       {course.modules.map((module) => {
         const minutes = module.lessons.reduce((total, lesson) => total + (ready.get(lesson.slug)?.minutes ?? 0), 0);
+        const last = module.lessons.at(-1);
         const written = module.lessons.filter((lesson) => ready.has(lesson.slug)).length;
         return (
           <section key={module.id} id={module.id} aria-labelledby={`${module.id}-title`} className="course-module">
@@ -69,6 +71,11 @@ export function CourseOutline({ course, ready }: { course: Outline; ready: Reado
                 );
               })}
             </ol>
+            {last && checks[last.slug] ? (
+              <Link className="text-link course-check" prefetch={false} href={`/learn/${last.slug}#module-check`}>
+                <Glyph name="circle-open" size={16} /> Practice · {checks[last.slug].title}
+              </Link>
+            ) : null}
           </section>
         );
       })}

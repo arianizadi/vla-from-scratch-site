@@ -19,6 +19,9 @@ export const math = [
       [String.raw`\text{examples}`, "how many training examples, one per frame"],
     ],
     metaphor: "A test where only the first question of each page needs reading; the rest can be answered by copying the line above.",
-    example: String.raw`1500 demonstrations cut into about $99{,}000$ examples: only $1500 / 99{,}000 \approx 1.5\%$ start at a demonstration's first step, where the scene decides the direction.`,
+    example: String.raw`Each demonstration has one first move. With 1,500 demonstrations, we get $1{,}500$ first moves.
+Each demonstration contributes about 66 examples. Together that makes $1{,}500 \times 66 = 99{,}000$ examples.
+Divide first moves by all examples. $1{,}500 / 99{,}000 \approx 0.015$.
+Only about $1.5\%$ of the examples force a decision from the starting scene.`,
   },
 ];

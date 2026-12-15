@@ -2,11 +2,11 @@
 
 import { AnimationFrame, Arrow, Box, Cells, Chip, Label, stagger } from "@/animations";
 
-/** Toy rows: what one example becomes on each path. Row 1 differs until it is fixed. */
+/** Toy rows comparing one frame on both paths. The size matches throughout. */
 const ROWS = [
   { name: "size", a: [0.5, 0.5, 0.5, 0.5, 0.5], b: [0.5, 0.5, 0.5, 0.5, 0.5] },
-  { name: "range", a: [0.15, 0.4, 0.6, 0.85, 0.3], b: [1, 1, 1, 1, 1] },
-  { name: "values", a: [0.7, 0.2, 0.5, 0.3, 0.9], b: [0.7, 0.2, 0.5, 0.3, 0.9] },
+  { name: "range", a: [1, 1, 1, 1, 1], b: [0.15, 0.4, 0.6, 0.85, 0.3] },
+  { name: "values", a: [1, 1, 1, 1, 1], b: [0.7, 0.2, 0.5, 0.3, 0.9] },
 ];
 const COL_A = 196;
 const COL_B = 356;
@@ -16,13 +16,13 @@ const rowY = (i: number) => 140 + i * 44;
 export function OneExample() {
   return (
     <AnimationFrame
-      title="Taste the same spoonful from both kitchens"
-      description="One stored example is prepared on the training path and on the serving path. The two results are compared row by row: size, range and values. The range row differs, which is the skew. After the fix, all rows match, and a small automatic test keeps it that way."
+      title="One camera frame, two paths"
+      description="The same camera frame gives two arrays of the same size but with different ranges and values. Once both paths use the same scale, the values match."
       steps={[
         "Take one stored example.",
         "Prepare it on the training path.",
         "Prepare the very same example on the serving path.",
-        "Compare row by row. The range differs: there is the skew.",
+        "Both arrays have the same size, yet their ranges and values disagree.",
         "Fix it, and add a small automatic test so it cannot come back.",
       ]}
       size={[480, 290]}
@@ -43,14 +43,14 @@ export function OneExample() {
             </Label>
 
             {ROWS.map((row, i) => {
-              const differs = row.name === "range" && !fixed;
+              const differs = row.name !== "size" && !fixed;
               return (
                 <g key={row.name}>
                   <Label x={16} y={rowY(i)} tone="muted" size={14} anchor="start" opacity={step >= 1 ? 1 : 0}>
                     {row.name}
                   </Label>
-                  <Cells x={COL_A} y={rowY(i)} values={row.a} tone="vision" cell={16} opacity={step >= 1 ? 1 : 0} delay={stagger(i, 80)} />
-                  <Cells x={COL_B} y={rowY(i)} values={fixed ? row.a : row.b} tone="vision" cell={16} opacity={step >= 2 ? 1 : 0} delay={stagger(i, 80)} />
+                  <Cells x={COL_A} y={rowY(i)} values={fixed ? row.b : row.a} tone="vision" cell={16} opacity={step >= 1 ? 1 : 0} delay={stagger(i, 80)} />
+                  <Cells x={COL_B} y={rowY(i)} values={row.b} tone="vision" cell={16} opacity={step >= 2 ? 1 : 0} delay={stagger(i, 80)} />
                   <Label
                     x={MID}
                     y={rowY(i)}
@@ -63,7 +63,7 @@ export function OneExample() {
                     {differs ? "≠" : "="}
                   </Label>
                   <rect
-                    x={COL_B - 56}
+                    x={COL_A - 56}
                     y={rowY(i) - 17}
                     width={112}
                     height={34}
@@ -77,7 +77,7 @@ export function OneExample() {
               );
             })}
 
-            <Chip x={276} y={268} text="✓ locked by a test" tone="accent" variant="solid" mono={false} size={14} opacity={fixed ? 1 : 0} />
+            <Chip x={276} y={268} text="checked automatically" tone="accent" variant="solid" mono={false} size={14} opacity={fixed ? 1 : 0} />
           </>
         );
       }}

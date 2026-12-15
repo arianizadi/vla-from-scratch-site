@@ -40,11 +40,11 @@ export function Decisions() {
       title="Plan 15, play 8, look again"
       description="Over 24 control steps, a policy that predicts one action per look decides at every step. A chunked policy decides once and gets 15 actions ahead. It executes the first 8, throws the other 7 away, then looks at the cameras again and predicts a new chunk. It decides every 0.4 s instead of every 0.05 s."
       steps={[
-        "A little over a second of robot time: 24 ticks, one action each.",
-        "One action per look: the policy looks and decides at every tick.",
-        "A chunk: one look, 15 actions planned ahead.",
-        "The robot plays the first 8. The rest are thrown away.",
-        "Then it looks again and plans a fresh chunk: a few looks a second instead of twenty.",
+        "The arm follows 20 commands a second. Each tick marks one command.",
+        "In the top row, the policy looks at the camera before each command.",
+        "In the bottom row, one look is enough to plan 15 actions.",
+        "The arm follows eight commands in 0.4 seconds. It skips the other seven.",
+        "Every 0.4 seconds, the policy gets a fresh picture and plans again.",
       ]}
       size={[480, 274]}
       hold={[1800, 2200, 2200, 2400, 3600]}

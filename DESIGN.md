@@ -122,3 +122,10 @@ task and policy. Mark incomplete runs explicitly.
 - Annotations: 1px `--text-faint` leader lines ending in a 3px dot.
 - Hover or focus: crosshair and tooltip; arrow keys move along a series.
 - Colour follows identity, never selection or order: a run's hue and marker are its policy's (`POLICY_SERIES`).
+
+## 6. Guided maths
+
+Show the scene and a question first. Place the control next to the value it changes, then show
+the arithmetic and the consequence for the robot. Follow with the general formula, symbol key
+and worked example. Readers can reveal one line at a time or show the whole example in place.
+The example keeps its original numbers so readers can compare it with a changed setting.

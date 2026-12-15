@@ -10,12 +10,14 @@ export const math = [
     symbols: [
       [String.raw`\hat p`, "the measured success rate"],
       [String.raw`n`, "how many attempts"],
-      [String.raw`1.96`, "how wide to cast: the range catches the true rate 95 times in 100"],
+      [String.raw`1.96`, "the multiplier for an approximate 95% interval"],
     ],
-    metaphor: "A fishing net instead of a spear: rather than one guess, cast a range wide enough that it catches the true rate 95 times out of 100.",
-    example: String.raw`For $93$ of $100$: $\sqrt{0.93 \times 0.07 / 100} \approx 0.026$.
-So $0.93 \pm 1.96 \times 0.026 \approx 0.93 \pm 0.05$: about $88\%$ to $98\%$.
-Scoring $96$ on the next $100$ scenes is ordinary wobble. A refined version, the Wilson interval, never spills past $100\%$ and gives $86\%$ to $97\%$ here.`,
+    metaphor: "Picture repeating the test on many new batches. With enough successes and misses, roughly 95 in 100 intervals would cover the underlying rate.",
+    example: String.raw`The robot lifts the cube in 93 of 100 tries. The success rate is $0.93$ and the miss rate is $0.07$.
+The estimated spread is $\sqrt{0.93 \times 0.07 / 100} \approx 0.026$.
+For a rough 95% interval, multiply the spread by $1.96$. The margin is about $0.05$.
+That puts the range at about $88\%$ to $98\%$. A second score of $96$ in $100$ tries could easily come from the same policy.
+A more reliable method near the extremes, the Wilson interval, gives about $86\%$ to $97\%$ here.`,
   },
   {
     title: "Is a gap bigger than the wobble?",

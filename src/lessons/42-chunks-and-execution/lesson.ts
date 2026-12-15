@@ -10,7 +10,7 @@ export default defineLesson({
   beats: [
     {
       title: "Plan a little, act, look again",
-      text: "A driver glances at the road, then drives a moment on that glance. A policy does the same. It predicts an **action chunk**, the next 15 actions, plays the first 8, then looks at the cameras again and plans a fresh chunk: a **re-plan**.",
+      text: "The policy plans 15 actions together. We call that sequence an **action chunk**. Our robot follows the first eight commands and drops the rest. A fresh picture guides the next plan. Each time the policy does this, it **re-plans**.",
       animation: Decisions,
     },
     {
@@ -24,8 +24,8 @@ export default defineLesson({
       animation: TrainingWindow,
     },
     {
-      title: "Looking again is not seeing",
-      text: "A re-plan hands the policy fresh images, but nothing forces it to use them. We moved the object halfway through a reach: the policy kept going to the old spot, and re-planning more often did not help. Demonstrations that showed [recovering](/learn/43-imitation-learning) did.",
+      title: "When the cube moves",
+      text: "We moved the cube halfway through a reach. Even after two fresh pictures showed its new position, one policy kept aiming at the old spot. A policy trained with examples of [recovering](/learn/43-imitation-learning) learned to change course.",
       animation: MovedObject,
     },
   ],

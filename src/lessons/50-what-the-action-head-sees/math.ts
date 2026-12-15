@@ -17,6 +17,9 @@ export const math = [
     formula: String.raw`\text{comparisons per block} = L^2`,
     symbols: [[String.raw`L`, "the length of the row: every token is compared with every other"]],
     metaphor: "A party where everyone greets everyone: double the guests and the handshakes go up four times.",
-    example: String.raw`A row of $441$ tokens makes $441^2 \approx 194{,}000$ comparisons per block, against $18^2 = 324$ for the one-summary row, and the action head repeats this at every flow step.`,
+    example: String.raw`With every patch visible, each of the $441$ tokens compares itself with all $441$ tokens.
+That gives $441 \times 441 = 194{,}481$ comparisons in one block.
+A single summary shortens the row to $18$ tokens. The same block now makes $18 \times 18 = 324$ comparisons.
+The action head repeats this work at every flow step.`,
   },
 ];

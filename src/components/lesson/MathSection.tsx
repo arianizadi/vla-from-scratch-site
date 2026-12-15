@@ -2,6 +2,8 @@ import { AnimationSlot } from "@/lessons/AnimationSlot";
 import type { MathEntry, MathTone } from "@/lessons/define";
 import { DEFAULT_TONES, colourSymbols, exampleSteps, inlinePieces, renderTex, splitMath, texError } from "@/lib/math";
 import { Formula } from "./Formula";
+import { demos } from "./visuals";
+import { WorkedExample } from "./WorkedExample";
 import { Inline } from "./Inline";
 
 export const MATH_TITLE = "Maths, step by step";
@@ -63,7 +65,7 @@ function PictureGlyph() {
   );
 }
 
-function MathCard({ entry, index, total }: { entry: MathEntry; index: number; total: number }) {
+function MathCard({ entry, index, total, slug }: { slug?: string; entry: MathEntry; index: number; total: number }) {
   const symbols = tones(entry);
   const formula = colourSymbols(entry.formula, symbols);
   // A double space often separates independent equations. Never split a braced expression.
@@ -71,6 +73,7 @@ function MathCard({ entry, index, total }: { entry: MathEntry; index: number; to
   const equations = pieces.length > 1 && pieces.every((piece) => piece && !texError(piece)) ? pieces : [formula];
   const steps = exampleSteps(entry.example);
   const Animation = entry.animation;
+  const Demo = slug ? demos[slug]?.[index] : undefined;
   const id = `math-${index + 1}`;
   return (
     <li className="math-card" aria-labelledby={`${id}-title`}>
@@ -82,6 +85,23 @@ function MathCard({ entry, index, total }: { entry: MathEntry; index: number; to
         ) : null}
         {entry.title}
       </h3>
+
+      {Demo ? (
+        <div className="math-demo">
+          <Demo />
+        </div>
+      ) : null}
+      {Animation ? (
+        <div className="math-visual">
+          <AnimationSlot animation={Animation} />
+        </div>
+      ) : null}
+      <aside className="math-metaphor" aria-label="Think of it like this">
+        <PictureGlyph />
+        <p className="math-metaphor-text">
+          <MathText text={entry.metaphor} />
+        </p>
+      </aside>
 
       <Formula label={entry.title}>
         {equations.map((tex, at) => (
@@ -99,40 +119,27 @@ function MathCard({ entry, index, total }: { entry: MathEntry; index: number; to
           </div>
         ))}
       </dl>
-
-      {Animation ? (
-        <div className="math-visual">
-          <AnimationSlot animation={Animation} />
-        </div>
-      ) : null}
-
-      <div className="math-pair">
-        <aside className="math-metaphor" aria-label="Think of it like this">
-          <p className="math-label">
-            <PictureGlyph />
-            Think of it like this
-          </p>
-          <p className="math-metaphor-text">
-            <MathText text={entry.metaphor} />
-          </p>
-        </aside>
-        <section className="math-example" aria-label="A worked example">
-          <p className="math-label">A worked example</p>
-          <ol className="math-steps">
-            {steps.map((step, at) => (
-              <li key={at}>
-                <MathText text={step} />
-              </li>
-            ))}
-          </ol>
-        </section>
-      </div>
+      <WorkedExample
+        steps={steps.map((step, at) => (
+          <MathText key={at} text={step} />
+        ))}
+      />
     </li>
   );
 }
 
 /** Each formula with its symbols explained, one picture and a worked example. */
-export function MathSection({ entries, id = "math", skipHref }: { entries: MathEntry[]; id?: string; skipHref?: string }) {
+export function MathSection({
+  entries,
+  id = "math",
+  skipHref,
+  slug,
+}: {
+  slug?: string;
+  entries: MathEntry[];
+  id?: string;
+  skipHref?: string;
+}) {
   if (entries.length === 0) return null;
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="lesson-math">
@@ -140,14 +147,19 @@ export function MathSection({ entries, id = "math", skipHref }: { entries: MathE
         <h2 id={`${id}-title`} className="lesson-section-title">
           {MATH_TITLE}
         </h2>
-        {skipHref ? <a href={skipHref} className="text-link">Skip the maths</a> : null}
+        {skipHref ? (
+          <a href={skipHref} className="text-link">
+            Skip the maths
+          </a>
+        ) : null}
       </div>
       <p className="lesson-section-lead">
-        Each symbol has a meaning below the formula. Follow the worked example to see how the numbers fit together.
+        {slug && demos[slug] ? "Change a value and watch the result. " : null}Match the symbols to their meanings, then work
+        through the original example one step at a time.
       </p>
       <ol className="math-cards">
         {entries.map((entry, index) => (
-          <MathCard key={entry.title} entry={entry} index={index} total={entries.length} />
+          <MathCard slug={slug} key={entry.title} entry={entry} index={index} total={entries.length} />
         ))}
       </ol>
     </section>

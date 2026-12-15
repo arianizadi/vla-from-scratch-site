@@ -15,8 +15,8 @@ export default defineLesson({
       animation: SeeReadMove,
     },
     {
-      title: "Look again after every move",
-      text: "Nobody crosses a room with their eyes shut. The policy picks a move, the arm makes it, the camera takes a new picture, and it decides again, about 20 times a second. This is a **closed loop**: each move changes what the robot sees next, so it can correct itself.",
+      title: "Look again during the reach",
+      text: "Our simulated arm follows 20 small commands a second. After eight commands, the policy looks again. If the cube has moved, the robot can change course. This is a **closed loop** because the result of each move helps shape the next plan.",
       animation: LookAgain,
     },
     {
@@ -42,11 +42,11 @@ export default defineLesson({
     "“A smarter robot needs more rules.” Nothing here is hand-written. To change what it does, change the examples it learns from.",
   ],
   tips: [
-    "Keep the loop in mind: picture and words in, a small move out, repeat. Every lesson zooms into one box of it.",
+    "Follow one reach. Where is the cube now? Where is the hand? What should the robot do next?",
     "When a lesson names a new part, ask two questions: what does it receive, and what does it pass on?",
     "Colours mean the same thing everywhere: blue is words, teal is images, orange is actions.",
   ],
-  takeaway: "A robot policy looks, reads and makes a small move, again and again. It learns that from demonstrations, and we grade it only by what it does on tables it never saw.",
+  takeaway: "A robot learns from demonstrations to plan a few moves at a time, and we test it on tables it has never seen.",
   related: ["10-tokens", "20-images-to-tokens", "40-action-spaces", "43-imitation-learning", "90-closed-loop-evaluation"],
   lab: [
     { label: "The task our robot learns", href: "/lab#task" },

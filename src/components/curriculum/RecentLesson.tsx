@@ -36,7 +36,7 @@ export function RecentLessonLink({ slugs, excludeHref }: { slugs: string[]; excl
   const [slug, section] = position.split("#");
   const index = slugs.indexOf(slug);
   if (index === -1) return null;
-  const hash = section && /^(beat-\d+|math|edge-cases|takeaway|try-it)$/.test(section) ? `#${section}` : "";
+  const hash = section && /^(beat-\d+|math|edge-cases|takeaway|try-it|module-check)$/.test(section) ? `#${section}` : "";
   const href = `/learn/${slug}${hash}`;
   if (href === excludeHref) return null;
   return (

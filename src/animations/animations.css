@@ -479,7 +479,7 @@
 
 /* The same materials as the arm on the course cover. Only the joint
    covers change colour to mark a success, a failed action or a ghost pose. */
-.anim {
+.anim, .math-demo, .module-check {
   --arm-shell: #f9fcff;
   --arm-bevel: #b1c4de;
   --arm-edge: #7187a9;
