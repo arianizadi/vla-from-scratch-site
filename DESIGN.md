@@ -67,9 +67,9 @@ smaller screens. Preserve the scroll padding when adding links.
 ## 5. Components
 
 - `src/components/site/Mark.tsx` draws the blue gripper and cube used in the header and in link previews.
-- `src/components/landing/HeroAnimation.tsx` offers three object choices. A fresh object URL
-  restarts a motion clip using its cached bytes. The selected object persists in session storage
-  for lesson one. Storage is optional.
+- `src/components/landing/HeroAnimation.tsx` offers three object choices. Each choice plays
+  a silent clip in the current theme. If session storage is available, lesson one remembers
+  the selected object.
 - `src/components/curriculum/ContinueLesson.tsx` validates the last visited lesson against the
   live course order. Avoid duplicating the first lesson link.
 - `src/animations/AnimationFrame.tsx` provides zoom, play, pause, steps, replay and captions.
@@ -88,11 +88,11 @@ plays once, on demand. Reduced motion uses stills for every instruction. Lesson 
 turns as they enter the viewport, pause off screen and finish on the result. Direct steps
 pause automatic playback. Zooming pauses the diagram and Escape returns it to fit.
 
-All twelve WebP assets in `public/workbench/` were modelled for this site from geometric
-primitives and rendered with Mitsuba on the CPU. There are three still poses, three 31-frame
-sequences and six module illustrations. The pose calculation keeps the gripper vertical as
-the shoulder and elbow move. The clips show the grasp, closure and lift, with the other
-objects at rest. Simulator recordings, posters and data in the lab are separate evidence.
+The cover illustrations in `public/workbench/` show the arm setting down the held object
+before it reaches for the next one. Each pose has transparent WebP files at 1200 and 2400
+pixels wide. The browser loads one `<from>-<to>-<theme>.mp4` clip on demand. Replay uses
+the same object for both poses. When the clip ends or the theme changes, the cover shows
+the selected still. The lab uses separate simulator recordings, posters and data.
 
 ## 7. Pages
 

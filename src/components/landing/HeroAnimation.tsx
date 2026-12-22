@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import { Glyph } from "@/components/ui/Glyph";
+import { currentTheme, subscribeToTheme } from "@/lib/theme";
 
 const targets = [
   { key: "cube", label: "Red cube" },
@@ -11,6 +11,9 @@ const targets = [
 ] as const;
 
 type Target = (typeof targets)[number];
+type Lift = { id: number; from: Target; phase: "loading" | "playing" };
+
+const reducedMotion = "(prefers-reduced-motion: reduce)";
 
 const subscribe = () => () => {};
 const firstTarget = () => targets[0];
@@ -50,75 +53,94 @@ function ObjectIcon({ name }: { name: Target["key"] }) {
   );
 }
 
-/**
- * Each lift is one finite render of the same two-link arm. A still works without
- * JavaScript. The much larger motion file is only requested on interaction.
- */
 export function HeroAnimation() {
   const initial = useSyncExternalStore(subscribe, savedTarget, firstTarget);
   const [selection, setSelection] = useState<Target>();
+  const [lift, setLift] = useState<Lift>();
+  const image = useRef<HTMLImageElement>(null);
   const target = selection ?? initial;
-  const [motion, setMotion] = useState<string>();
-  const [loading, setLoading] = useState(false);
-  const clips = useRef(new Map<string, Blob>());
-  const request = useRef<AbortController | null>(null);
   const item = target.label.toLowerCase();
+  const loading = lift?.phase === "loading";
+  const from = lift?.from ?? target;
+  const still = loading ? from : target;
+  const pose = `/workbench/${still.key}`;
 
-  useEffect(() => () => request.current?.abort(), []);
-  useEffect(() => () => {
-    if (motion) URL.revokeObjectURL(motion);
-  }, [motion]);
+  const playLift = useCallback((video: HTMLVideoElement) => {
+    const theme = currentTheme();
+    const motion = window.matchMedia(reducedMotion);
+    let active = true;
+    function finish() {
+      if (active) setLift(undefined);
+    }
+    const unsubscribe = subscribeToTheme(() => {
+      if (currentTheme() !== theme) finish();
+    });
+    motion.addEventListener("change", finish);
+    video.onended = () => {
+      if (image.current) void image.current.decode().then(finish, finish);
+      else finish();
+    };
+    video.src = `/workbench/${from.key}-${target.key}-${theme}.mp4`;
+    void video.play().catch(finish);
+    return () => {
+      active = false;
+      unsubscribe();
+      motion.removeEventListener("change", finish);
+      video.onended = null;
+      video.removeAttribute("src");
+      video.load();
+    };
+  }, [from.key, target.key]);
 
-  async function pick(next: Target) {
-    request.current?.abort();
+  function pick(next: Target) {
     setSelection(next);
     try {
       sessionStorage.setItem("vla:target", next.key);
     } catch {
       // The choice still works here when storage is blocked.
     }
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setLoading(false);
-      setMotion(undefined);
+    if (window.matchMedia(reducedMotion).matches) {
+      setLift(undefined);
       return;
     }
-
-    // Browsers share the playback position of identical animated images.
-    // Replay with a fresh URL, reusing the bytes of each requested clip.
-    const controller = new AbortController();
-    request.current = controller;
-    try {
-      let clip = clips.current.get(next.key);
-      if (!clip) {
-        setLoading(true);
-        const response = await fetch(`/workbench/${next.key}-lift.webp`, { signal: controller.signal });
-        if (!response.ok) throw new Error("Lift unavailable");
-        clip = await response.blob();
-        clips.current.set(next.key, clip);
-      }
-      if (!controller.signal.aborted) setMotion(URL.createObjectURL(clip));
-    } catch {
-      if (!controller.signal.aborted) setMotion(undefined);
-    } finally {
-      if (!controller.signal.aborted) setLoading(false);
-    }
+    setLift({ id: (lift?.id ?? 0) + 1, from: still, phase: "loading" });
   }
 
   return (
     <figure className="workbench" aria-label="Try a robot instruction">
       <div className="workbench-scene" aria-busy={loading}>
-        <Image
-          className="workbench-arm"
-          src={motion ?? `/workbench/${target.key}.webp`}
-          alt={`The robot arm lifts the ${item} and leaves the other two objects on the table.`}
-          width={1500}
-          height={1110}
-          preload={!motion}
-          fetchPriority="high"
-          sizes="(max-width: 520px) 100vw, (max-width: 799px) 510px, (min-width: 1360px) 716px, 52vw"
-          unoptimized={!!motion}
-          onError={() => setMotion(undefined)}
-        />
+        <picture>
+          <source
+            type="image/webp"
+            srcSet={`${pose}-sm.webp 1200w, ${pose}.webp 2400w`}
+            sizes="(max-width: 480px) calc(100vw - 8px), (max-width: 799px) min(100vw - 32px, 510px), (min-width: 1360px) 715px, 52vw"
+          />
+          <img
+            ref={image}
+            className="workbench-arm"
+            src={`${pose}.webp`}
+            alt={`The robot arm lifts the ${still.label.toLowerCase()} and leaves the other two objects on the table.`}
+            width={2400}
+            height={1776}
+            fetchPriority="high"
+          />
+        </picture>
+        {lift && (
+          <video
+            key={lift.id}
+            ref={playLift}
+            className="workbench-lift"
+            aria-hidden="true"
+            muted
+            playsInline
+            preload="none"
+            onPlaying={() => setLift({ ...lift, phase: "playing" })}
+            onError={() => setLift(undefined)}
+            onPause={(event) => {
+              if (!event.currentTarget.ended) setLift(undefined);
+            }}
+          />
+        )}
         <div className="instruction" aria-live="polite" aria-atomic="true">
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M2 10v4m5-9v14m5-17v20m5-15v10m5-7v4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
